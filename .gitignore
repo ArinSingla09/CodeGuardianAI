@@ -1,0 +1,20 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.local_data/
+work/
+evaluation/results/raw/
+*.sqlite
+*.db
+.DS_Store
+
+# dashboard (frontend/)
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo

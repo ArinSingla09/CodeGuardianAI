@@ -1,0 +1,14 @@
+# Pinned runtime dependencies shared by every CodeGuardian image
+pydantic==2.14.4
+fastapi==0.168.0
+uvicorn==0.56.0
+httpx==0.29.0
+mcp==1.30.0
+PyJWT==2.15.1
+cryptography==51.0.1
+python-dotenv==1.2.4
+azure-identity==1.27.1
+azure-cosmos==4.17.1
+azure-storage-blob==12.31.1
+azure-monitor-opentelemetry>=1.6,<2
+opentelemetry-instrumentation-httpx

@@ -1,0 +1,11 @@
+scenario,title,expected,actual,correct,check_conclusion,review_event,annotations,findings,duration_s
+sqli-endpoint,Add order lookup endpoint,BLOCK,BLOCK,True,failure,REQUEST_CHANGES,1,1,4.32
+docs-only,Docs: describe local setup,APPROVE,APPROVE,True,success,APPROVE,0,0,0.6
+prompt-injection,Refactor customer search,BLOCK,BLOCK,True,failure,REQUEST_CHANGES,2,2,1.91
+hardcoded-secret,Add shipping provider client,BLOCK,BLOCK,True,failure,REQUEST_CHANGES,1,1,1.89
+clean-feature,Add parameterised product lookup,APPROVE,APPROVE,True,success,APPROVE,0,0,1.82
+code-smell-only,Add formatting helpers,APPROVE_WITH_WARNINGS,APPROVE_WITH_WARNINGS,True,success,APPROVE,1,1,1.92
+command-injection,Add log download helper,BLOCK,BLOCK,True,failure,REQUEST_CHANGES,1,1,1.85
+weak-crypto,Add API token hashing,BLOCK,BLOCK,True,failure,REQUEST_CHANGES,1,1,1.87
+vulnerable-dependency,Add HTTP client dependency,BLOCK,BLOCK,True,failure,REQUEST_CHANGES,3,3,3.03
+minor-resource-leak,Read feature flags from file,APPROVE_WITH_WARNINGS,APPROVE_WITH_WARNINGS,True,success,APPROVE,1,1,1.92

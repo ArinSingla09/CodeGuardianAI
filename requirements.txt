@@ -1,0 +1,18 @@
+# Shared dependencies for local development (each service has its own pinned
+# requirements.txt for its container image).
+-r requirements-base.txt
+langgraph>=0.4,<1.5
+langgraph-checkpoint-sqlite>=2.0
+langchain-core>=0.3
+langchain-openai>=0.3
+openai>=1.60
+azure-search-documents>=11.5
+jinja2>=3.1
+xhtml2pdf>=0.2.16
+bandit>=1.8
+ruff>=0.8
+pip-audit>=2.7
+semgrep>=1.100 ; sys_platform != "win32"
+pytest>=8
+pytest-asyncio>=0.24
+pre-commit>=4

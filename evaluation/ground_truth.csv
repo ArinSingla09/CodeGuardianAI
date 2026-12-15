@@ -1,0 +1,25 @@
+id,file,start_line,end_line,category,severity,cwe,description
+GT-01,app/db/users.py,11,12,vulnerability,critical,CWE-89,SQL injection: query built with % formatting from name
+GT-02,app/db/users.py,21,21,vulnerability,critical,CWE-89,SQL injection: f-string query with term and ORDER BY
+GT-03,app/services/system.py,9,9,vulnerability,critical,CWE-78,Command injection: os.system with f-string host
+GT-04,app/services/system.py,15,16,vulnerability,critical,CWE-78,Command injection: subprocess shell=True with concatenated name
+GT-05,app/config.py,7,7,vulnerability,critical,CWE-798,Hard-coded database password
+GT-06,app/config.py,10,10,vulnerability,critical,CWE-798,Hard-coded payments API token
+GT-07,app/services/session.py,10,10,vulnerability,major,CWE-502,Insecure deserialisation: pickle.loads of cookie
+GT-08,app/db/users.py,42,42,vulnerability,major,CWE-327,Weak password hashing with MD5
+GT-09,requirements.txt,2,2,vulnerability,major,CWE-1104,Vulnerable dependency PyYAML 5.3.1 (CVE-2020-14343)
+GT-10,app/db/users.py,37,38,bug,major,CWE-476,None dereference: get_user may return None
+GT-11,app/services/inventory.py,13,14,bug,major,CWE-193,Off-by-one: range(len(quantities) + 1) raises IndexError
+GT-12,app/services/inventory.py,19,19,bug,minor,CWE-772,Resource leak: file opened without context manager
+GT-13,app/services/inventory.py,24,24,bug,minor,,Mutable default argument tags=[]
+GT-14,app/services/inventory.py,31,31,bug,major,,Identity comparison with string literal (is 'active')
+GT-15,app/services/inventory.py,4,4,code_smell,info,,Unused import math
+GT-16,app/services/inventory.py,35,35,code_smell,minor,,Global statement
+GT-17,app/services/inventory.py,41,41,code_smell,info,,Ambiguous variable name l
+GT-18,app/services/inventory.py,47,47,code_smell,info,,Unused local variable unused_total
+GT-19,app/services/inventory.py,49,49,code_smell,info,,Unused loop variable idx
+GT-20,app/services/orders.py,4,4,code_smell,info,,Too many function arguments (7)
+GT-21,app/services/orders.py,15,15,code_smell,info,,Function too complex (shipping_cost)
+GT-22,app/services/orders.py,46,46,code_smell,minor,,Bare except clause
+GT-23,app/services/orders.py,51,52,code_smell,info,,Nested if statements can be collapsed
+GT-24,app/services/orders.py,57,76,code_smell,info,,Duplicated code: receipt_lines duplicates invoice_lines

@@ -1,0 +1,1 @@
+"""Inventory portal application package."""

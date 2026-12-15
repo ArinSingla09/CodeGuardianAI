@@ -1,0 +1,13 @@
+.venv
+.git
+.env
+**/__pycache__
+.local_data
+work
+evaluation
+tests
+docs
+*.sqlite
+frontend/node_modules
+frontend/dist
+frontend/*.tsbuildinfo

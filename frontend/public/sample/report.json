@@ -1,0 +1,782 @@
+{
+  "report_version": "1.0",
+  "executive_summary": {
+    "repository": "seeded_repo",
+    "branch_or_ref": "main",
+    "commit": null,
+    "mode": "full",
+    "pr_number": null,
+    "scan_id": "eval-1797307012",
+    "scan_date": "2026-12-15 03:56 UTC",
+    "tools": {
+      "bandit": {
+        "available": true,
+        "count": 8
+      },
+      "semgrep": {
+        "available": false,
+        "count": 0
+      },
+      "ruff": {
+        "available": true,
+        "count": 12
+      },
+      "gitleaks": {
+        "available": false,
+        "count": 0
+      },
+      "pip-audit": {
+        "available": true,
+        "count": 2
+      }
+    },
+    "model": {
+      "chat_deployment": null,
+      "prompt_version": "v2",
+      "llm_enabled": false
+    },
+    "overall_risk": "Critical",
+    "counts_by_severity": {
+      "critical": 6,
+      "major": 4,
+      "minor": 4,
+      "info": 7
+    },
+    "counts_by_category": {
+      "vulnerability": 9,
+      "bug": 3,
+      "code_smell": 9,
+      "error": 0
+    },
+    "total_findings": 21,
+    "gate_result": null,
+    "narrative": "21 validated findings; overall risk Critical. Critical 6, major 4, minor 4, info 7."
+  },
+  "scope_and_method": {
+    "files_scanned": [
+      "app/__init__.py",
+      "app/config.py",
+      "app/db/__init__.py",
+      "app/db/connection.py",
+      "app/db/users.py",
+      "app/routes.py",
+      "app/services/__init__.py",
+      "app/services/inventory.py",
+      "app/services/orders.py",
+      "app/services/session.py",
+      "app/services/system.py"
+    ],
+    "files_skipped": [],
+    "tools_used": [
+      "bandit",
+      "ruff",
+      "pip-audit"
+    ],
+    "tools_unavailable": [
+      "semgrep",
+      "gitleaks"
+    ],
+    "knowledge_sources": [
+      "OWASP Top 10 (2021)",
+      "MITRE CWE (selected)",
+      "Python/JavaScript secure coding guides",
+      "Organisation coding standards",
+      "Remediation patterns"
+    ],
+    "limits": {
+      "MAX_FILES": 200,
+      "MAX_LLM_FILES": 25,
+      "MAX_TOKENS_PER_FILE": 6000,
+      "MAX_TOKENS_PER_SCAN": 250000,
+      "SCAN_TIMEOUT_SECONDS": 600
+    },
+    "tokens": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "llm_calls": 0
+    },
+    "candidates": 21,
+    "rejected_by_validator": 0
+  },
+  "findings_overview": {
+    "matrix": {
+      "vulnerability": {
+        "critical": 6,
+        "major": 3
+      },
+      "bug": {
+        "major": 1,
+        "minor": 2
+      },
+      "code_smell": {
+        "minor": 2,
+        "info": 7
+      }
+    },
+    "top_risky_files": [
+      {
+        "file": "app/db/users.py",
+        "risk_score": 25
+      },
+      {
+        "file": "app/config.py",
+        "risk_score": 20
+      },
+      {
+        "file": "app/services/system.py",
+        "risk_score": 20
+      },
+      {
+        "file": "app/services/inventory.py",
+        "risk_score": 15
+      },
+      {
+        "file": "app/services/session.py",
+        "risk_score": 5
+      }
+    ],
+    "change_since_last_scan": {
+      "new": 0,
+      "existing": 21,
+      "fixed": 0
+    },
+    "fixed_findings": [],
+    "first_scan": false
+  },
+  "findings": [
+    {
+      "id": "CG-0001",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "Hard-coded secret",
+      "file_path": "app/config.py",
+      "start_line": 7,
+      "end_line": 7,
+      "evidence": "DB_PASSWORD = \"Wint****\"",
+      "explanation": "Possible hardcoded password: 'Wint****'",
+      "rule_id": "bandit:B105",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "suggested_fix": "Load the secret at runtime from Azure Key Vault or an environment variable; rotate the exposed value.",
+      "confidence": 0.7,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "b6aaa5aa5b61e33ce38c6df9a7762d75",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "Fix pattern: hard-coded secret (CodeGuardian remediation patterns)",
+        "A07:2021 Identification and Authentication Failures (OWASP Top 10:2021 - https://owasp.org/Top10/)"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0002",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "Hard-coded secret",
+      "file_path": "app/config.py",
+      "start_line": 10,
+      "end_line": 10,
+      "evidence": "PAYMENTS_API_TOKEN = \"cg_l****\"",
+      "explanation": "Possible hardcoded password: 'cg_l****'",
+      "rule_id": "bandit:B105",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "suggested_fix": "Load the secret at runtime from Azure Key Vault or an environment variable; rotate the exposed value.",
+      "confidence": 0.7,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "60bf4263bfe7106d8deec300f93a8de4",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "Fix pattern: hard-coded secret (CodeGuardian remediation patterns)",
+        "A07:2021 Identification and Authentication Failures (OWASP Top 10:2021 - https://owasp.org/Top10/)"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0003",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "SQL injection through string-built query",
+      "file_path": "app/db/users.py",
+      "start_line": 11,
+      "end_line": 11,
+      "evidence": "query = \"SELECT id, name, email FROM users WHERE name = '%s'\" % name",
+      "explanation": "Possible SQL injection vector through string-based query construction.",
+      "rule_id": "bandit:B608",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Use a parameterised query, e.g. cursor.execute('SELECT ... WHERE name = ?', (name,)).",
+      "confidence": 0.5,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "cd9cd4b0e4b19e046aa46f59c3889872",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection) (MITRE CWE - https://cwe.mitre.org/)",
+        "ORG-SEC-002 Parameterised data access only (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0004",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "SQL injection through string-built query",
+      "file_path": "app/db/users.py",
+      "start_line": 21,
+      "end_line": 21,
+      "evidence": "cur.execute(f\"SELECT id, name FROM users WHERE name LIKE '%{term}%' ORDER BY {order_by}\")",
+      "explanation": "Possible SQL injection vector through string-based query construction.",
+      "rule_id": "bandit:B608",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Use a parameterised query, e.g. cursor.execute('SELECT ... WHERE name = ?', (name,)).",
+      "confidence": 0.7,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "f60d2201801d2a361cbc25f089a26f19",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection) (MITRE CWE - https://cwe.mitre.org/)",
+        "ORG-SEC-002 Parameterised data access only (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0005",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "OS command injection via os.system",
+      "file_path": "app/services/system.py",
+      "start_line": 9,
+      "end_line": 9,
+      "evidence": "exit_code = os.system(f\"ping -c 1 {host}\")",
+      "explanation": "Starting a process with a shell, possible injection detected, security issue.",
+      "rule_id": "bandit:B605",
+      "cwe": "CWE-78",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Replace os.system with subprocess.run([...], shell=False) and validate the argument against an allow-list.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "7975db7c981c1db893572c7574dca1f1",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection) (MITRE CWE - https://cwe.mitre.org/)",
+        "ORG-SEC-003 No shell invocation with dynamic input (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0006",
+      "category": "vulnerability",
+      "severity": "critical",
+      "title": "OS command injection via subprocess with shell=True",
+      "file_path": "app/services/system.py",
+      "start_line": 16,
+      "end_line": 16,
+      "evidence": "result = subprocess.run(cmd, shell=True, capture_output=True, text=True)",
+      "explanation": "subprocess call with shell=True identified, security issue.",
+      "rule_id": "bandit:B602",
+      "cwe": "CWE-78",
+      "owasp": "A03:2021 Injection",
+      "suggested_fix": "Pass the command as a list and keep shell=False: subprocess.run(['ping', '-c', '1', host], check=True).",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "6183b50cfda5820469d13e0b8423762b",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection) (MITRE CWE - https://cwe.mitre.org/)",
+        "ORG-SEC-003 No shell invocation with dynamic input (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0007",
+      "category": "bug",
+      "severity": "major",
+      "title": "Identity comparison with a literal ('is' instead of '==')",
+      "file_path": "app/services/inventory.py",
+      "start_line": 31,
+      "end_line": 31,
+      "evidence": "return item.get(\"status\") is \"active\"",
+      "explanation": "Use `==` to compare constant literals",
+      "rule_id": "ruff:F632",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Use == / != to compare values.",
+      "confidence": 0.95,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "6cee51ec1726b0e4f248412fd00971ca",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0008",
+      "category": "vulnerability",
+      "severity": "major",
+      "title": "Weak hash algorithm (MD5/SHA1)",
+      "file_path": "app/db/users.py",
+      "start_line": 42,
+      "end_line": 42,
+      "evidence": "return hashlib.md5(password.encode(\"utf-8\")).hexdigest()",
+      "explanation": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "rule_id": "bandit:B324",
+      "cwe": "CWE-327",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "suggested_fix": "For passwords use hashlib.scrypt / bcrypt / argon2 with a per-user salt; otherwise SHA-256.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "db17f00f316836cbc344b5fd66085c9c",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "CWE-327 Use of a Broken or Risky Cryptographic Algorithm (MITRE CWE - https://cwe.mitre.org/)",
+        "ORG-SEC-004 Approved cryptography (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0009",
+      "category": "vulnerability",
+      "severity": "major",
+      "title": "Insecure deserialisation with pickle",
+      "file_path": "app/services/session.py",
+      "start_line": 10,
+      "end_line": 10,
+      "evidence": "return pickle.loads(raw)",
+      "explanation": "Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+      "rule_id": "bandit:B301",
+      "cwe": "CWE-502",
+      "owasp": "A08:2021 Software and Data Integrity Failures",
+      "suggested_fix": "Never unpickle untrusted data; use json.loads with schema validation instead.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "bandit",
+      "fingerprint": "ea0f60bd84dfcf8c34fe633d777b056f",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "Fix pattern: insecure deserialisation (CodeGuardian remediation patterns)",
+        "A08:2021 Software and Data Integrity Failures (OWASP Top 10:2021 - https://owasp.org/Top10/)"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0010",
+      "category": "vulnerability",
+      "severity": "major",
+      "title": "Vulnerable dependency flask 3.1.0",
+      "file_path": "requirements.txt",
+      "start_line": 1,
+      "end_line": 1,
+      "evidence": "Flask==3.1.0",
+      "explanation": "flask 3.1.0 has known vulnerabilities: PYSEC-2026-1377, PYSEC-2026-2151, PYSEC-2026-1377, PYSEC-2026-2151 (CVE-2025-47278, CVE-2026-27205). In Flask 3.1.0, the way fallback key configuration was handled resulted in the last fallback key being used for signing, rather than the current signing key.  Signing is provided by the `itsdangerous` library. A list of keys can be passed, and it expects the last (top) key in the list to be the most",
+      "rule_id": "pip-audit:PYSEC-2026-1377",
+      "cwe": "CWE-1104",
+      "owasp": "A06:2021 Vulnerable and Outdated Components",
+      "suggested_fix": "Upgrade flask to 3.1.3 or later.",
+      "confidence": 0.95,
+      "validated": true,
+      "tool": "pip-audit",
+      "fingerprint": "86e93ea0d4bf364979a9be99cc147479",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [
+        "A06:2021 Vulnerable and Outdated Components (OWASP Top 10:2021 - https://owasp.org/Top10/)",
+        "ORG-DEP-001 Dependency policy (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))"
+      ],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0011",
+      "category": "bug",
+      "severity": "minor",
+      "title": "File opened without a context manager (resource leak)",
+      "file_path": "app/services/inventory.py",
+      "start_line": 19,
+      "end_line": 19,
+      "evidence": "f = open(path, encoding=\"utf-8\")",
+      "explanation": "Use a context manager for opening files",
+      "rule_id": "ruff:SIM115",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Use 'with open(...) as f:' so the file is always closed.",
+      "confidence": 0.95,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "d947cd7cfa2fd72b0776197a7eadaab0",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0012",
+      "category": "bug",
+      "severity": "minor",
+      "title": "Mutable default argument",
+      "file_path": "app/services/inventory.py",
+      "start_line": 24,
+      "end_line": 24,
+      "evidence": "def add_tag(item, tag, tags=[]):",
+      "explanation": "Do not use mutable data structures for parameter defaults",
+      "rule_id": "ruff:B006",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Use None as the default and create the list/dict inside the function.",
+      "confidence": 0.95,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "406f2af3865e92227c912574a70d9cd3",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0013",
+      "category": "code_smell",
+      "severity": "minor",
+      "title": "Use of global statement",
+      "file_path": "app/services/inventory.py",
+      "start_line": 35,
+      "end_line": 35,
+      "evidence": "global _cache_hits",
+      "explanation": "Using the global statement to update `_cache_hits` is discouraged",
+      "rule_id": "ruff:PLW0603",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Avoid mutable global state; pass values explicitly or use a class.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "fd8b1ff120ea5bab49f8ba5655235e3f",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0014",
+      "category": "code_smell",
+      "severity": "minor",
+      "title": "Bare except clause",
+      "file_path": "app/services/orders.py",
+      "start_line": 46,
+      "end_line": 46,
+      "evidence": "except:",
+      "explanation": "Do not use bare `except`",
+      "rule_id": "ruff:E722",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Catch specific exceptions (e.g. except ValueError:) and log them.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "ebb75f23919d0eed0a84c3953a5ffe56",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0015",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Unused import",
+      "file_path": "app/services/inventory.py",
+      "start_line": 4,
+      "end_line": 4,
+      "evidence": "import math",
+      "explanation": "`math` imported but unused",
+      "rule_id": "ruff:F401",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Remove the unused import.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "9cddd35e37244b6c50a772c87effe84b",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0016",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Ambiguous variable name",
+      "file_path": "app/services/inventory.py",
+      "start_line": 41,
+      "end_line": 41,
+      "evidence": "l = len(items)",
+      "explanation": "Ambiguous variable name: `l`",
+      "rule_id": "ruff:E741",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Use a descriptive name instead of l / O / I.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "246f7402b0ec893b7d3fed2ba471c6ed",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0017",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Unused local variable",
+      "file_path": "app/services/inventory.py",
+      "start_line": 47,
+      "end_line": 47,
+      "evidence": "unused_total = 0",
+      "explanation": "Local variable `unused_total` is assigned to but never used",
+      "rule_id": "ruff:F841",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Remove the variable or use it.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "6b89d1b23389da27b2e0ecd835a38e82",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0018",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Unused loop control variable",
+      "file_path": "app/services/inventory.py",
+      "start_line": 49,
+      "end_line": 49,
+      "evidence": "for idx, item in enumerate(items):",
+      "explanation": "Loop control variable `idx` not used within loop body",
+      "rule_id": "ruff:B007",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Rename the variable to _ or use it.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "c41bfd974a3c5a53d23b849373e01106",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0019",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Too many function arguments",
+      "file_path": "app/services/orders.py",
+      "start_line": 4,
+      "end_line": 4,
+      "evidence": "def create_order(customer_id, sku, quantity, unit_price, discount, currency, warehouse):",
+      "explanation": "Too many parameters in function definition (7 > 6)",
+      "rule_id": "ruff:PLR0913",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Group related parameters into a dataclass or object.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "35541154cc9217fa8c3bbb9fc0845407",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0020",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Function is too complex",
+      "file_path": "app/services/orders.py",
+      "start_line": 15,
+      "end_line": 15,
+      "evidence": "def shipping_cost(order):",
+      "explanation": "`shipping_cost` is too complex (9 > 8)",
+      "rule_id": "ruff:C901",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Split the function into smaller, single-purpose functions.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "9300b5e5d52872f04f2666be1f4c57f7",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    },
+    {
+      "id": "CG-0021",
+      "category": "code_smell",
+      "severity": "info",
+      "title": "Nested if statements can be collapsed",
+      "file_path": "app/services/orders.py",
+      "start_line": 51,
+      "end_line": 52,
+      "evidence": "if order.get(\"paid\"):\n        if order.get(\"in_stock\"):",
+      "explanation": "Use a single `if` statement instead of nested `if` statements",
+      "rule_id": "ruff:SIM102",
+      "cwe": null,
+      "owasp": null,
+      "suggested_fix": "Combine the conditions with 'and'.",
+      "confidence": 0.9,
+      "validated": true,
+      "tool": "ruff",
+      "fingerprint": "0bcbf7ef16c55a53bef6e951871d4bd2",
+      "status": "existing",
+      "in_diff": true,
+      "citations": [],
+      "validation_note": "Confirmed by deterministic analyser evidence.",
+      "suppressed_by": null
+    }
+  ],
+  "suppressed_findings": [],
+  "dependency_and_secret_scan": {
+    "vulnerable_packages": [
+      {
+        "id": "CG-0010",
+        "title": "Vulnerable dependency flask 3.1.0",
+        "fix": "Upgrade flask to 3.1.3 or later."
+      }
+    ],
+    "secrets": [
+      {
+        "id": "CG-0001",
+        "file_path": "app/config.py",
+        "line": 7,
+        "evidence_masked": "DB_PASSWORD = \"Wint****\""
+      },
+      {
+        "id": "CG-0002",
+        "file_path": "app/config.py",
+        "line": 10,
+        "evidence_masked": "PAYMENTS_API_TOKEN = \"cg_l****\""
+      }
+    ]
+  },
+  "code_quality": {
+    "code_smells": 9,
+    "by_rule": {
+      "ruff:PLW0603": 1,
+      "ruff:E722": 1,
+      "ruff:F401": 1,
+      "ruff:E741": 1,
+      "ruff:F841": 1,
+      "ruff:B007": 1,
+      "ruff:PLR0913": 1,
+      "ruff:C901": 1,
+      "ruff:SIM102": 1
+    }
+  },
+  "recommendations": {
+    "fix_first": [
+      "CG-0001 Hard-coded secret (app/config.py:7)",
+      "CG-0002 Hard-coded secret (app/config.py:10)",
+      "CG-0003 SQL injection through string-built query (app/db/users.py:11)",
+      "CG-0004 SQL injection through string-built query (app/db/users.py:21)",
+      "CG-0005 OS command injection via os.system (app/services/system.py:9)",
+      "CG-0006 OS command injection via subprocess with shell=True (app/services/system.py:16)",
+      "CG-0008 Weak hash algorithm (MD5/SHA1) (app/db/users.py:42)",
+      "CG-0009 Insecure deserialisation with pickle (app/services/session.py:10)",
+      "CG-0010 Vulnerable dependency flask 3.1.0 (requirements.txt:1)"
+    ],
+    "fix_next": [
+      "CG-0007 Identity comparison with a literal ('is' instead of '==') (app/services/inventory.py:31)"
+    ],
+    "backlog": [
+      "CG-0011 File opened without a context manager (resource leak) (app/services/inventory.py:19)",
+      "CG-0012 Mutable default argument (app/services/inventory.py:24)",
+      "CG-0013 Use of global statement (app/services/inventory.py:35)",
+      "CG-0014 Bare except clause (app/services/orders.py:46)",
+      "CG-0015 Unused import (app/services/inventory.py:4)",
+      "CG-0016 Ambiguous variable name (app/services/inventory.py:41)",
+      "CG-0017 Unused local variable (app/services/inventory.py:47)",
+      "CG-0018 Unused loop control variable (app/services/inventory.py:49)",
+      "CG-0019 Too many function arguments (app/services/orders.py:4)",
+      "CG-0020 Function is too complex (app/services/orders.py:15)",
+      "CG-0021 Nested if statements can be collapsed (app/services/orders.py:51)"
+    ]
+  },
+  "validation_record": {
+    "status": "approved",
+    "defects": [],
+    "checks_performed": [
+      "required_fields: every finding has file, lines, evidence, severity, explanation and fix",
+      "path_exists: every file path exists in the scanned repository",
+      "line_range: line numbers are within the file length",
+      "evidence_present: evidence snippet exists at the reported lines",
+      "summary_counts: summary counts equal the detailed findings",
+      "duplicate: no duplicate findings or ids",
+      "cwe_format / owasp_format: references are well formed",
+      "suppressed_separation: suppressed findings are not in the main list"
+    ],
+    "validator": "local-python",
+    "attempts": 1
+  },
+  "appendix": {
+    "removed_during_validation": [],
+    "raw_json_export": "report.json (same scan id, same storage folder)",
+    "configuration": {
+      "prompt_version": "v2",
+      "rag_enabled": true,
+      "rag_top_k": 5,
+      "report_validator_mode": "local",
+      "max_tool_calls": 300,
+      "max_report_retries": 2,
+      "chat_deployment": null,
+      "search_index": "local BM25"
+    },
+    "limitations": [
+      "Static analysis + LLM review; no dynamic testing (DAST).",
+      "LLM findings are verified against the file but may still need human judgement.",
+      "Only Python (and optionally JavaScript) is analysed in depth."
+    ]
+  }
+}

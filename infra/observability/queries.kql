@@ -1,0 +1,73 @@
+// CodeGuardian AI - Log Analytics / Application Insights queries (Phase 13 dashboard)
+// Paste each query into Log Analytics (workspace law-codeguardian) and "Pin to dashboard",
+// or add them as tiles in an Azure Workbook.
+// Every service logs one JSON line per event; the orchestrator emits event=scan_metrics per run.
+
+// ---- 1. Scans per day, by mode --------------------------------------------------------
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.event) == "scan_metrics"
+| summarize scans = count() by bin(TimeGenerated, 1d), mode = tostring(j.mode)
+| render columnchart
+
+// ---- 2. Average and p95 scan duration (seconds) ---------------------------------------
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.event) == "scan_metrics" and tostring(j.status) == "completed"
+| summarize avg_s = avg(todouble(j.duration_seconds)), p95_s = percentile(todouble(j.duration_seconds), 95) by bin(TimeGenerated, 1d)
+
+// ---- 3. PR gate block rate --------------------------------------------------------------
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.event) == "scan_metrics" and tostring(j.mode) == "pr"
+| summarize total = count(), blocked = countif(tostring(j.decision) == "BLOCK") by bin(TimeGenerated, 1d)
+| extend block_rate = round(100.0 * blocked / total, 1)
+
+// ---- 4. Validator rejection rate (false-positive filter effectiveness) -------------------
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.event) == "scan_metrics"
+| summarize candidates = sum(toint(j.candidate_count)), rejected = sum(toint(j.rejected_count)) by bin(TimeGenerated, 1d)
+| extend rejection_rate = round(100.0 * rejected / candidates, 1)
+
+// ---- 5. Token usage and estimated cost per scan -----------------------------------------
+// Set the prices of your deployment (per 1K tokens) below.
+let prompt_price = 0.002; let completion_price = 0.008;
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.event) == "scan_metrics"
+| extend pt = toint(j.tokens.prompt_tokens), ct = toint(j.tokens.completion_tokens)
+| project TimeGenerated, scan = tostring(j.id), mode = tostring(j.mode), tokens = toint(j.tokens.total_tokens),
+          est_cost_usd = round(pt / 1000.0 * prompt_price + ct / 1000.0 * completion_price, 4)
+| order by TimeGenerated desc
+
+// ---- 6. Findings by severity over time --------------------------------------------------
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.event) == "scan_metrics"
+| mv-expand kind = array sev = bag_keys(j.severity_counts)
+| extend n = toint(j.severity_counts[tostring(sev)])
+| summarize findings = sum(n) by bin(TimeGenerated, 1d), severity = tostring(sev)
+| render columnchart
+
+// ---- 7. A2A trace for one scan (all hops share the correlation id) ----------------------
+let scan = "scan-xxxxxxxxxxxx";   // <- paste a scan id
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.correlation_id) == scan
+| project TimeGenerated, app = ContainerAppName_s, service = tostring(j.service), level = tostring(j.level), msg = tostring(j.msg)
+| order by TimeGenerated asc
+
+// ---- 8. Distributed trace (Application Insights, OpenTelemetry) -------------------------
+// Application Insights > Transaction search > filter by operation, or:
+dependencies
+| where timestamp > ago(1d)
+| summarize calls = count(), avg_ms = avg(duration) by cloud_RoleName, target
+| order by calls desc
+
+// ---- 9. Errors by service ----------------------------------------------------------------
+ContainerAppConsoleLogs_CL
+| extend j = parse_json(Log_s)
+| where tostring(j.level) in ("ERROR", "WARNING")
+| summarize count() by app = ContainerAppName_s, msg = tostring(j.msg)
+| order by count_ desc

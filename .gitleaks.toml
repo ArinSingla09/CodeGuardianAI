@@ -1,0 +1,12 @@
+# The seeded evaluation repository deliberately contains FAKE secrets so that
+# CodeGuardian can be measured. Exclude it from our own pre-commit secret scan.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Deliberately seeded fake secrets used for evaluation"
+paths = [
+  '''evaluation/seeded_repo/''',
+  '''evaluation/pr_scenarios/''',
+  '''tests/fixtures/''',
+]

@@ -1,0 +1,5 @@
+-r requirements-common.txt
+langchain-core==1.9.4
+langchain-openai==1.8.9
+openai==3.68.0
+azure-search-documents==12.1.0

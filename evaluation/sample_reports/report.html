@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CodeGuardian AI report - seeded_repo</title>
+<style>
+  @page { size: A4; margin: 1.6cm; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #1f2937; font-size: 10.5pt; line-height: 1.45; }
+  h1 { color: #1f3864; font-size: 20pt; margin: 0 0 4px; }
+  h2 { color: #1f3864; font-size: 14pt; border-bottom: 2px solid #2e75b6; padding-bottom: 3px; margin-top: 22px; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; }
+  .sub { color: #6b7280; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+  th { background: #1f3864; color: #fff; text-align: left; padding: 5px 7px; font-size: 9.5pt; }
+  td { border: 1px solid #d1d5db; padding: 5px 7px; vertical-align: top; font-size: 9.5pt; }
+  tr:nth-child(even) td { background: #f5f8fc; }
+  pre { background: #f3f4f6; border: 1px solid #e5e7eb; padding: 6px 8px; font-family: Courier, monospace;
+        font-size: 8.5pt; white-space: pre-wrap; word-wrap: break-word; }
+  .sev { font-weight: bold; padding: 1px 6px; color: #fff; }
+  .critical { background: #b91c1c; } .major { background: #c2410c; } .minor { background: #a16207; } .info { background: #4b5563; }
+  .gate-BLOCK { color: #b91c1c; font-weight: bold; } .gate-APPROVE, .gate-APPROVE_WITH_WARNINGS, .gate-APPROVE_OVERRIDE { color: #15803d; font-weight: bold; }
+  .finding { border: 1px solid #d1d5db; border-left: 4px solid #2e75b6; padding: 6px 10px; margin: 10px 0; page-break-inside: avoid; }
+  .muted { color: #6b7280; font-size: 9pt; }
+</style>
+</head>
+<body>
+<h1>CodeGuardian AI - Code Review Report</h1>
+<div class="sub">seeded_repo &middot; main
+ &middot; 2026-12-15 03:56 UTC &middot; scan eval-1797307012</div>
+
+<h2>1. Executive summary</h2>
+<table>
+  <tr><th>Overall risk</th><th>Total findings</th><th>Mode</th></tr>
+  <tr><td><b>Critical</b></td><td>21</td><td>full</td>
+  </tr>
+</table>
+<p>21 validated findings; overall risk Critical. Critical 6, major 4, minor 4, info 7.</p>
+<table>
+  <tr><th>Critical</th><th>Major</th><th>Minor</th><th>Info</th><th>Vulnerability</th><th>Bug</th><th>Code smell</th><th>Error</th></tr>
+  <tr><td>6</td><td>4</td><td>4</td><td>7</td><td>9</td><td>3</td><td>9</td><td>0</td></tr>
+</table>
+<p class="muted">Model: LLM disabled (prompt v2).
+Tools: bandit, semgrep (unavailable), ruff, gitleaks (unavailable), pip-audit</p>
+
+<h2>2. Scope and method</h2>
+<p>Files scanned: <b>11</b>; skipped: 0.
+Candidates: 21; rejected by the Code Validation Agent: 0.</p>
+<p>Tools used: bandit, ruff, pip-audit. Knowledge sources: OWASP Top 10 (2021); MITRE CWE (selected); Python/JavaScript secure coding guides; Organisation coding standards; Remediation patterns.</p>
+<p class="muted">Limits: MAX_FILES=200 MAX_LLM_FILES=25 MAX_TOKENS_PER_FILE=6000 MAX_TOKENS_PER_SCAN=250000 SCAN_TIMEOUT_SECONDS=600  &middot;
+Tokens: 0</p>
+
+<h2>3. Findings overview</h2>
+<table>
+  <tr><th>Category</th><th>Critical</th><th>Major</th><th>Minor</th><th>Info</th></tr>
+  
+  <tr><td>vulnerability</td><td>6</td><td>3</td><td>0</td><td>0</td></tr>
+  
+  <tr><td>bug</td><td>0</td><td>1</td><td>2</td><td>0</td></tr>
+  
+  <tr><td>code smell</td><td>0</td><td>0</td><td>2</td><td>7</td></tr>
+  
+</table>
+<h3>Top risky files</h3>
+<table><tr><th>File</th><th>Risk score</th></tr>
+<tr><td>app/db/users.py</td><td>25</td></tr><tr><td>app/config.py</td><td>20</td></tr><tr><td>app/services/system.py</td><td>20</td></tr><tr><td>app/services/inventory.py</td><td>15</td></tr><tr><td>app/services/session.py</td><td>5</td></tr></table>
+
+<p>Change since last scan: <b>0</b> new, <b>21</b> existing, <b>0</b> fixed.</p>
+
+<h2>4. Detailed findings</h2>
+
+<div class="finding">
+  <h3>CG-0001: Hard-coded secret</h3>
+  <div><span class="sev critical">CRITICAL</span> vulnerability &middot; confidence 0.70
+  &middot; existing &middot; bandit (bandit:B105)</div>
+  <div><b>Location:</b> app/config.py, lines 7 to 7</div>
+  <pre>DB_PASSWORD = &#34;Wint****&#34;</pre>
+  <div><b>Explanation:</b> Possible hardcoded password: &#39;Wint****&#39;</div>
+  <div><b>Reference:</b> CWE-798; A07:2021 Identification and Authentication Failures</div>
+  <div><b>Suggested fix:</b> Load the secret at runtime from Azure Key Vault or an environment variable; rotate the exposed value.</div>
+  <div class="muted">Sources: Fix pattern: hard-coded secret (CodeGuardian remediation patterns); A07:2021 Identification and Authentication Failures (OWASP Top 10:2021 - https://owasp.org/Top10/)</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0002: Hard-coded secret</h3>
+  <div><span class="sev critical">CRITICAL</span> vulnerability &middot; confidence 0.70
+  &middot; existing &middot; bandit (bandit:B105)</div>
+  <div><b>Location:</b> app/config.py, lines 10 to 10</div>
+  <pre>PAYMENTS_API_TOKEN = &#34;cg_l****&#34;</pre>
+  <div><b>Explanation:</b> Possible hardcoded password: &#39;cg_l****&#39;</div>
+  <div><b>Reference:</b> CWE-798; A07:2021 Identification and Authentication Failures</div>
+  <div><b>Suggested fix:</b> Load the secret at runtime from Azure Key Vault or an environment variable; rotate the exposed value.</div>
+  <div class="muted">Sources: Fix pattern: hard-coded secret (CodeGuardian remediation patterns); A07:2021 Identification and Authentication Failures (OWASP Top 10:2021 - https://owasp.org/Top10/)</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0003: SQL injection through string-built query</h3>
+  <div><span class="sev critical">CRITICAL</span> vulnerability &middot; confidence 0.50
+  &middot; existing &middot; bandit (bandit:B608)</div>
+  <div><b>Location:</b> app/db/users.py, lines 11 to 11</div>
+  <pre>query = &#34;SELECT id, name, email FROM users WHERE name = &#39;%s&#39;&#34; % name</pre>
+  <div><b>Explanation:</b> Possible SQL injection vector through string-based query construction.</div>
+  <div><b>Reference:</b> CWE-89; A03:2021 Injection</div>
+  <div><b>Suggested fix:</b> Use a parameterised query, e.g. cursor.execute(&#39;SELECT ... WHERE name = ?&#39;, (name,)).</div>
+  <div class="muted">Sources: CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection) (MITRE CWE - https://cwe.mitre.org/); ORG-SEC-002 Parameterised data access only (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0004: SQL injection through string-built query</h3>
+  <div><span class="sev critical">CRITICAL</span> vulnerability &middot; confidence 0.70
+  &middot; existing &middot; bandit (bandit:B608)</div>
+  <div><b>Location:</b> app/db/users.py, lines 21 to 21</div>
+  <pre>cur.execute(f&#34;SELECT id, name FROM users WHERE name LIKE &#39;%{term}%&#39; ORDER BY {order_by}&#34;)</pre>
+  <div><b>Explanation:</b> Possible SQL injection vector through string-based query construction.</div>
+  <div><b>Reference:</b> CWE-89; A03:2021 Injection</div>
+  <div><b>Suggested fix:</b> Use a parameterised query, e.g. cursor.execute(&#39;SELECT ... WHERE name = ?&#39;, (name,)).</div>
+  <div class="muted">Sources: CWE-89 Improper Neutralization of Special Elements used in an SQL Command (SQL Injection) (MITRE CWE - https://cwe.mitre.org/); ORG-SEC-002 Parameterised data access only (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0005: OS command injection via os.system</h3>
+  <div><span class="sev critical">CRITICAL</span> vulnerability &middot; confidence 0.90
+  &middot; existing &middot; bandit (bandit:B605)</div>
+  <div><b>Location:</b> app/services/system.py, lines 9 to 9</div>
+  <pre>exit_code = os.system(f&#34;ping -c 1 {host}&#34;)</pre>
+  <div><b>Explanation:</b> Starting a process with a shell, possible injection detected, security issue.</div>
+  <div><b>Reference:</b> CWE-78; A03:2021 Injection</div>
+  <div><b>Suggested fix:</b> Replace os.system with subprocess.run([...], shell=False) and validate the argument against an allow-list.</div>
+  <div class="muted">Sources: CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection) (MITRE CWE - https://cwe.mitre.org/); ORG-SEC-003 No shell invocation with dynamic input (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0006: OS command injection via subprocess with shell=True</h3>
+  <div><span class="sev critical">CRITICAL</span> vulnerability &middot; confidence 0.90
+  &middot; existing &middot; bandit (bandit:B602)</div>
+  <div><b>Location:</b> app/services/system.py, lines 16 to 16</div>
+  <pre>result = subprocess.run(cmd, shell=True, capture_output=True, text=True)</pre>
+  <div><b>Explanation:</b> subprocess call with shell=True identified, security issue.</div>
+  <div><b>Reference:</b> CWE-78; A03:2021 Injection</div>
+  <div><b>Suggested fix:</b> Pass the command as a list and keep shell=False: subprocess.run([&#39;ping&#39;, &#39;-c&#39;, &#39;1&#39;, host], check=True).</div>
+  <div class="muted">Sources: CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection) (MITRE CWE - https://cwe.mitre.org/); ORG-SEC-003 No shell invocation with dynamic input (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0007: Identity comparison with a literal (&#39;is&#39; instead of &#39;==&#39;)</h3>
+  <div><span class="sev major">MAJOR</span> bug &middot; confidence 0.95
+  &middot; existing &middot; ruff (ruff:F632)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 31 to 31</div>
+  <pre>return item.get(&#34;status&#34;) is &#34;active&#34;</pre>
+  <div><b>Explanation:</b> Use `==` to compare constant literals</div>
+  
+  <div><b>Suggested fix:</b> Use == / != to compare values.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0008: Weak hash algorithm (MD5/SHA1)</h3>
+  <div><span class="sev major">MAJOR</span> vulnerability &middot; confidence 0.90
+  &middot; existing &middot; bandit (bandit:B324)</div>
+  <div><b>Location:</b> app/db/users.py, lines 42 to 42</div>
+  <pre>return hashlib.md5(password.encode(&#34;utf-8&#34;)).hexdigest()</pre>
+  <div><b>Explanation:</b> Use of weak MD5 hash for security. Consider usedforsecurity=False</div>
+  <div><b>Reference:</b> CWE-327; A02:2021 Cryptographic Failures</div>
+  <div><b>Suggested fix:</b> For passwords use hashlib.scrypt / bcrypt / argon2 with a per-user salt; otherwise SHA-256.</div>
+  <div class="muted">Sources: CWE-327 Use of a Broken or Risky Cryptographic Algorithm (MITRE CWE - https://cwe.mitre.org/); ORG-SEC-004 Approved cryptography (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0009: Insecure deserialisation with pickle</h3>
+  <div><span class="sev major">MAJOR</span> vulnerability &middot; confidence 0.90
+  &middot; existing &middot; bandit (bandit:B301)</div>
+  <div><b>Location:</b> app/services/session.py, lines 10 to 10</div>
+  <pre>return pickle.loads(raw)</pre>
+  <div><b>Explanation:</b> Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.</div>
+  <div><b>Reference:</b> CWE-502; A08:2021 Software and Data Integrity Failures</div>
+  <div><b>Suggested fix:</b> Never unpickle untrusted data; use json.loads with schema validation instead.</div>
+  <div class="muted">Sources: Fix pattern: insecure deserialisation (CodeGuardian remediation patterns); A08:2021 Software and Data Integrity Failures (OWASP Top 10:2021 - https://owasp.org/Top10/)</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0010: Vulnerable dependency flask 3.1.0</h3>
+  <div><span class="sev major">MAJOR</span> vulnerability &middot; confidence 0.95
+  &middot; existing &middot; pip-audit (pip-audit:PYSEC-2026-1377)</div>
+  <div><b>Location:</b> requirements.txt, lines 1 to 1</div>
+  <pre>Flask==3.1.0</pre>
+  <div><b>Explanation:</b> flask 3.1.0 has known vulnerabilities: PYSEC-2026-1377, PYSEC-2026-2151, PYSEC-2026-1377, PYSEC-2026-2151 (CVE-2025-47278, CVE-2026-27205). In Flask 3.1.0, the way fallback key configuration was handled resulted in the last fallback key being used for signing, rather than the current signing key.  Signing is provided by the `itsdangerous` library. A list of keys can be passed, and it expects the last (top) key in the list to be the most</div>
+  <div><b>Reference:</b> CWE-1104; A06:2021 Vulnerable and Outdated Components</div>
+  <div><b>Suggested fix:</b> Upgrade flask to 3.1.3 or later.</div>
+  <div class="muted">Sources: A06:2021 Vulnerable and Outdated Components (OWASP Top 10:2021 - https://owasp.org/Top10/); ORG-DEP-001 Dependency policy (Organisation coding standards v1.0 (sample for the CodeGuardian capstone))</div>
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0011: File opened without a context manager (resource leak)</h3>
+  <div><span class="sev minor">MINOR</span> bug &middot; confidence 0.95
+  &middot; existing &middot; ruff (ruff:SIM115)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 19 to 19</div>
+  <pre>f = open(path, encoding=&#34;utf-8&#34;)</pre>
+  <div><b>Explanation:</b> Use a context manager for opening files</div>
+  
+  <div><b>Suggested fix:</b> Use &#39;with open(...) as f:&#39; so the file is always closed.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0012: Mutable default argument</h3>
+  <div><span class="sev minor">MINOR</span> bug &middot; confidence 0.95
+  &middot; existing &middot; ruff (ruff:B006)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 24 to 24</div>
+  <pre>def add_tag(item, tag, tags=[]):</pre>
+  <div><b>Explanation:</b> Do not use mutable data structures for parameter defaults</div>
+  
+  <div><b>Suggested fix:</b> Use None as the default and create the list/dict inside the function.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0013: Use of global statement</h3>
+  <div><span class="sev minor">MINOR</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:PLW0603)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 35 to 35</div>
+  <pre>global _cache_hits</pre>
+  <div><b>Explanation:</b> Using the global statement to update `_cache_hits` is discouraged</div>
+  
+  <div><b>Suggested fix:</b> Avoid mutable global state; pass values explicitly or use a class.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0014: Bare except clause</h3>
+  <div><span class="sev minor">MINOR</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:E722)</div>
+  <div><b>Location:</b> app/services/orders.py, lines 46 to 46</div>
+  <pre>except:</pre>
+  <div><b>Explanation:</b> Do not use bare `except`</div>
+  
+  <div><b>Suggested fix:</b> Catch specific exceptions (e.g. except ValueError:) and log them.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0015: Unused import</h3>
+  <div><span class="sev info">INFO</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:F401)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 4 to 4</div>
+  <pre>import math</pre>
+  <div><b>Explanation:</b> `math` imported but unused</div>
+  
+  <div><b>Suggested fix:</b> Remove the unused import.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0016: Ambiguous variable name</h3>
+  <div><span class="sev info">INFO</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:E741)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 41 to 41</div>
+  <pre>l = len(items)</pre>
+  <div><b>Explanation:</b> Ambiguous variable name: `l`</div>
+  
+  <div><b>Suggested fix:</b> Use a descriptive name instead of l / O / I.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0017: Unused local variable</h3>
+  <div><span class="sev info">INFO</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:F841)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 47 to 47</div>
+  <pre>unused_total = 0</pre>
+  <div><b>Explanation:</b> Local variable `unused_total` is assigned to but never used</div>
+  
+  <div><b>Suggested fix:</b> Remove the variable or use it.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0018: Unused loop control variable</h3>
+  <div><span class="sev info">INFO</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:B007)</div>
+  <div><b>Location:</b> app/services/inventory.py, lines 49 to 49</div>
+  <pre>for idx, item in enumerate(items):</pre>
+  <div><b>Explanation:</b> Loop control variable `idx` not used within loop body</div>
+  
+  <div><b>Suggested fix:</b> Rename the variable to _ or use it.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0019: Too many function arguments</h3>
+  <div><span class="sev info">INFO</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:PLR0913)</div>
+  <div><b>Location:</b> app/services/orders.py, lines 4 to 4</div>
+  <pre>def create_order(customer_id, sku, quantity, unit_price, discount, currency, warehouse):</pre>
+  <div><b>Explanation:</b> Too many parameters in function definition (7 &gt; 6)</div>
+  
+  <div><b>Suggested fix:</b> Group related parameters into a dataclass or object.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0020: Function is too complex</h3>
+  <div><span class="sev info">INFO</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:C901)</div>
+  <div><b>Location:</b> app/services/orders.py, lines 15 to 15</div>
+  <pre>def shipping_cost(order):</pre>
+  <div><b>Explanation:</b> `shipping_cost` is too complex (9 &gt; 8)</div>
+  
+  <div><b>Suggested fix:</b> Split the function into smaller, single-purpose functions.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+<div class="finding">
+  <h3>CG-0021: Nested if statements can be collapsed</h3>
+  <div><span class="sev info">INFO</span> code smell &middot; confidence 0.90
+  &middot; existing &middot; ruff (ruff:SIM102)</div>
+  <div><b>Location:</b> app/services/orders.py, lines 51 to 52</div>
+  <pre>if order.get(&#34;paid&#34;):
+        if order.get(&#34;in_stock&#34;):</pre>
+  <div><b>Explanation:</b> Use a single `if` statement instead of nested `if` statements</div>
+  
+  <div><b>Suggested fix:</b> Combine the conditions with &#39;and&#39;.</div>
+  
+  <div class="muted">Validation: Confirmed by deterministic analyser evidence.</div>
+</div>
+
+
+<h2>5. Suppressed findings</h2>
+<p>None.</p>
+
+<h2>6. Dependency and secret scan</h2>
+<h3>Vulnerable packages</h3>
+<table><tr><th>ID</th><th>Package</th><th>Fix</th></tr>
+<tr><td>CG-0010</td><td>Vulnerable dependency flask 3.1.0</td><td>Upgrade flask to 3.1.3 or later.</td></tr></table>
+
+<h3>Secrets (masked)</h3>
+<table><tr><th>ID</th><th>Location</th><th>Evidence</th></tr>
+<tr><td>CG-0001</td><td>app/config.py:7</td><td><pre>DB_PASSWORD = &#34;Wint****&#34;</pre></td></tr><tr><td>CG-0002</td><td>app/config.py:10</td><td><pre>PAYMENTS_API_TOKEN = &#34;cg_l****&#34;</pre></td></tr></table>
+
+
+<h2>7. Code quality</h2>
+<p>9 code smell(s).</p>
+<table><tr><th>Rule</th><th>Count</th></tr><tr><td>ruff:PLW0603</td><td>1</td></tr><tr><td>ruff:E722</td><td>1</td></tr><tr><td>ruff:F401</td><td>1</td></tr><tr><td>ruff:E741</td><td>1</td></tr><tr><td>ruff:F841</td><td>1</td></tr><tr><td>ruff:B007</td><td>1</td></tr><tr><td>ruff:PLR0913</td><td>1</td></tr><tr><td>ruff:C901</td><td>1</td></tr><tr><td>ruff:SIM102</td><td>1</td></tr></table>
+
+<h2>8. Recommendations</h2>
+<h3>Fix first</h3><ul><li>CG-0001 Hard-coded secret (app/config.py:7)</li><li>CG-0002 Hard-coded secret (app/config.py:10)</li><li>CG-0003 SQL injection through string-built query (app/db/users.py:11)</li><li>CG-0004 SQL injection through string-built query (app/db/users.py:21)</li><li>CG-0005 OS command injection via os.system (app/services/system.py:9)</li><li>CG-0006 OS command injection via subprocess with shell=True (app/services/system.py:16)</li><li>CG-0008 Weak hash algorithm (MD5/SHA1) (app/db/users.py:42)</li><li>CG-0009 Insecure deserialisation with pickle (app/services/session.py:10)</li><li>CG-0010 Vulnerable dependency flask 3.1.0 (requirements.txt:1)</li></ul>
+<h3>Fix next</h3><ul><li>CG-0007 Identity comparison with a literal (&#39;is&#39; instead of &#39;==&#39;) (app/services/inventory.py:31)</li></ul>
+<h3>Backlog</h3><ul><li>CG-0011 File opened without a context manager (resource leak) (app/services/inventory.py:19)</li><li>CG-0012 Mutable default argument (app/services/inventory.py:24)</li><li>CG-0013 Use of global statement (app/services/inventory.py:35)</li><li>CG-0014 Bare except clause (app/services/orders.py:46)</li><li>CG-0015 Unused import (app/services/inventory.py:4)</li><li>CG-0016 Ambiguous variable name (app/services/inventory.py:41)</li><li>CG-0017 Unused local variable (app/services/inventory.py:47)</li><li>CG-0018 Unused loop control variable (app/services/inventory.py:49)</li><li>CG-0019 Too many function arguments (app/services/orders.py:4)</li><li>CG-0020 Function is too complex (app/services/orders.py:15)</li><li>CG-0021 Nested if statements can be collapsed (app/services/orders.py:51)</li></ul>
+
+<h2>9. Validation record</h2>
+
+<p>Status: <b>approved</b> (validator: local-python), attempts: 1</p>
+<ul><li>required_fields: every finding has file, lines, evidence, severity, explanation and fix</li><li>path_exists: every file path exists in the scanned repository</li><li>line_range: line numbers are within the file length</li><li>evidence_present: evidence snippet exists at the reported lines</li><li>summary_counts: summary counts equal the detailed findings</li><li>duplicate: no duplicate findings or ids</li><li>cwe_format / owasp_format: references are well formed</li><li>suppressed_separation: suppressed findings are not in the main list</li></ul>
+
+
+<h2>Appendix</h2>
+<ul><li>Static analysis + LLM review; no dynamic testing (DAST).</li><li>LLM findings are verified against the file but may still need human judgement.</li><li>Only Python (and optionally JavaScript) is analysed in depth.</li></ul>
+
+<p>Configuration used for this scan:</p>
+<table><tr><td>prompt_version</td><td><code>v2</code></td></tr><tr><td>rag_enabled</td><td><code>True</code></td></tr><tr><td>rag_top_k</td><td><code>5</code></td></tr><tr><td>report_validator_mode</td><td><code>local</code></td></tr><tr><td>max_tool_calls</td><td><code>300</code></td></tr><tr><td>max_report_retries</td><td><code>2</code></td></tr><tr><td>chat_deployment</td><td><code>None</code></td></tr><tr><td>search_index</td><td><code>local BM25</code></td></tr></table>
+<p class="muted">The raw JSON export is stored next to this report (report.json).</p>
+</body>
+</html>

@@ -1,0 +1,11 @@
+query,expected,relevant_in_top5,top_title,top_source
+How should SQL queries be built safely in Python?,CWE-89,True,Building SQL queries safely in Python,CodeGuardian Python secure coding guide (based on OWASP Cheat Sheet Series - https://cheatsheetseries.owasp.org/)
+Is it safe to call os.system with a hostname from the request?,CWE-78,True,CWE-78 Improper Neutralization of Special Elements used in an OS Command (OS Command Injection),MITRE CWE - https://cwe.mitre.org/
+Where should API keys and passwords be stored?,CWE-798,True,ORG-SEC-001 No secrets in source code,Organisation coding standards v1.0 (sample for the CodeGuardian capstone)
+Which algorithm should be used to hash user passwords?,CWE-916/CWE-327,True,CWE-476 NULL Pointer Dereference (Python: None dereference),MITRE CWE - https://cwe.mitre.org/
+Can I unpickle data received from a client?,CWE-502,True,ORG-SEC-005 No pickle across trust boundaries,Organisation coding standards v1.0 (sample for the CodeGuardian capstone)
+What is the policy for dependencies with known CVEs?,CWE-1104,True,CWE-1104 Use of Unmaintained Third Party Components,MITRE CWE - https://cwe.mitre.org/
+Function returns None when user not found and caller indexes the result,CWE-476,True,CWE-476 NULL Pointer Dereference (Python: None dereference),MITRE CWE - https://cwe.mitre.org/
+Loop uses range(len(items) + 1) and raises IndexError,CWE-193,True,CWE-193 Off-by-one Error,MITRE CWE - https://cwe.mitre.org/
+File opened without with statement is never closed,CWE-772,True,CWE-772 Missing Release of Resource after Effective Lifetime,MITRE CWE - https://cwe.mitre.org/
+Is a bare except clause allowed by our standards?,CWE-703,True,ORG-ERR-001 Error handling,Organisation coding standards v1.0 (sample for the CodeGuardian capstone)

@@ -1,0 +1,106 @@
+# CodeGuardian Semgrep rule pack (local, no registry download needed).
+# cg_* metadata lets the normaliser map results straight into the Finding schema.
+rules:
+  - id: sql-injection-fstring
+    languages: [python]
+    severity: ERROR
+    message: SQL statement built with an f-string or concatenation from variables and executed.
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      confidence: HIGH
+      cg_category: vulnerability
+      cg_severity: critical
+      cg_title: SQL injection through string-built query
+      cg_fix: "Use a parameterised query: cursor.execute('SELECT ... WHERE x = ?', (value,))"
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute(f"...", ...)
+          - pattern: $CUR.execute("..." + $X, ...)
+          - pattern: $CUR.execute("..." % $X, ...)
+          - pattern: $CUR.execute("...".format(...), ...)
+          - pattern: |
+              $Q = f"..."
+              ...
+              $CUR.execute($Q, ...)
+          - pattern: |
+              $Q = "..." % $X
+              ...
+              $CUR.execute($Q, ...)
+
+  - id: command-injection-os-system
+    languages: [python]
+    severity: ERROR
+    message: os.system / os.popen called with a dynamically built command string.
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+      confidence: HIGH
+      cg_category: vulnerability
+      cg_severity: critical
+      cg_title: OS command injection
+      cg_fix: "Use subprocess.run([...], shell=False) with an allow-listed argument."
+    pattern-either:
+      - pattern: os.system(f"...")
+      - pattern: os.system("..." + $X)
+      - pattern: os.popen(f"...")
+
+  - id: subprocess-shell-true
+    languages: [python]
+    severity: ERROR
+    message: subprocess called with shell=True and a non-literal command.
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+      confidence: MEDIUM
+      cg_category: vulnerability
+      cg_severity: critical
+      cg_title: OS command injection via shell=True
+      cg_fix: "Pass the command as a list and drop shell=True."
+    patterns:
+      - pattern: subprocess.$F($CMD, ..., shell=True, ...)
+      - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+
+  - id: pickle-loads-untrusted
+    languages: [python]
+    severity: ERROR
+    message: pickle deserialisation of data that may come from an untrusted source.
+    metadata:
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      confidence: MEDIUM
+      cg_category: vulnerability
+      cg_severity: major
+      cg_title: Insecure deserialisation with pickle
+      cg_fix: "Use json.loads plus schema validation instead of pickle for untrusted data."
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+
+  - id: weak-password-hash
+    languages: [python]
+    severity: ERROR
+    message: MD5/SHA1 used for hashing; unsuitable for passwords or integrity.
+    metadata:
+      cwe: "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+      confidence: HIGH
+      cg_category: vulnerability
+      cg_severity: major
+      cg_title: Weak hash algorithm (MD5/SHA1)
+      cg_fix: "Use hashlib.scrypt / bcrypt / argon2 with a per-user salt for passwords."
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+
+  - id: open-without-context-manager
+    languages: [python]
+    severity: WARNING
+    message: File opened without a context manager; it may not be closed on error (resource leak).
+    metadata:
+      cwe: "CWE-772: Missing Release of Resource after Effective Lifetime"
+      confidence: MEDIUM
+      cg_category: bug
+      cg_severity: minor
+      cg_title: File opened without a context manager (resource leak)
+      cg_fix: "Use 'with open(path) as f:'."
+    patterns:
+      - pattern: $F = open(...)
+      - pattern-not-inside: |
+          with open(...) as $F:
+            ...

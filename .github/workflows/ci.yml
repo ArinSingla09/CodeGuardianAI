@@ -1,0 +1,82 @@
+# CI for CodeGuardian AI: lint, tests, secret scan (Gitleaks in CI, section 9),
+# dashboard build, and dependency + Dockerfile scanning (Phase 13 "container images scanned").
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: pytest -q
+        env:
+          ALLOW_LOCAL_PATHS: "true"
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2   # uses .gitleaks.toml (seeded repo fixtures are allow-listed)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  image-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build orchestrator and analysis-mcp images
+        run: |
+          docker build -f services/orchestrator/Dockerfile -t cg/orchestrator:ci .
+          docker build -f mcp_servers/analysis_mcp/Dockerfile -t cg/analysis-mcp:ci .
+      - name: Scan Dockerfiles for misconfiguration
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: .
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+          skip-dirs: evaluation/seeded_repo
+      - name: Scan the orchestrator image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: cg/orchestrator:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"     # report; set to "1" to make vulnerable images fail the build
+      - name: Scan the analysis-mcp image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: cg/analysis-mcp:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
