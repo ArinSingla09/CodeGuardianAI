@@ -16,7 +16,7 @@ import shutil
 import tarfile
 import time
 import uuid
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import urlparse
 
 from common.config import settings
@@ -52,6 +52,10 @@ def workspace(repo: str) -> Path:
 
 def inside(repo: str, path: str) -> Path:
     base = workspace(repo)
+    # Absolute paths and drive letters are refused on every OS; on Linux "C:/x" would otherwise be a
+    # harmless relative name, but the rule should not depend on where the server runs.
+    if PureWindowsPath(path).anchor or PurePosixPath(path).is_absolute():
+        raise ValueError("Path outside workspace")
     p = (base / path).resolve()
     if base not in p.parents:
         raise ValueError("Path outside workspace")
