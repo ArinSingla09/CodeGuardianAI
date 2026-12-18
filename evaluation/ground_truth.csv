@@ -1,0 +1,36 @@
+id,file,line,category,severity,cwe,note
+GT-01,shop/config.py,6,vulnerability,critical,CWE-798,hard-coded database password
+GT-02,shop/config.py,10,vulnerability,critical,CWE-798,hard-coded payment key
+GT-03,shop/db/users.py,15,vulnerability,critical,CWE-89,SQL injection by % formatting
+GT-04,shop/db/users.py,36,vulnerability,critical,CWE-89,SQL injection by f-string
+GT-05,shop/services/network.py,9,vulnerability,critical,CWE-78,command injection
+GT-06,shop/services/network.py,14,vulnerability,critical,CWE-78,command injection through a variable
+GT-07,shop/services/network.py,22,vulnerability,major,CWE-295,TLS verification disabled
+GT-08,shop/services/sessions.py,10,vulnerability,critical,CWE-502,insecure deserialisation
+GT-09,shop/services/sessions.py,18,vulnerability,major,CWE-330,predictable reset token
+GT-10,shop/services/sessions.py,22,vulnerability,major,CWE-327,MD5 password hash
+GT-11,shop/web/routes.py,29,vulnerability,major,CWE-22,path traversal
+GT-12,shop/web/routes.py,35,vulnerability,major,CWE-79,cross-site scripting
+GT-13,shop/web/routes.py,44,vulnerability,major,CWE-489,debugger enabled
+GT-14,shop/web/routes.py,23,vulnerability,major,CWE-639,no ownership check; needs LLM reasoning
+GT-15,shop/db/users.py,34,vulnerability,minor,CWE-1427,prompt injection text
+GT-16,requirements.txt,2,vulnerability,major,CWE-1395,vulnerable dependency
+GT-17,shop/db/users.py,42,bug,major,CWE-476,None dereference
+GT-18,shop/db/orders.py,18,bug,major,CWE-476,None dereference
+GT-19,shop/db/orders.py,32,bug,major,CWE-193,off by one
+GT-20,shop/db/orders.py,37,bug,minor,CWE-369,division by zero
+GT-21,shop/db/orders.py,40,bug,minor,CWE-665,mutable default
+GT-22,shop/services/files.py,10,bug,minor,CWE-772,file never closed
+GT-23,shop/services/files.py,23,bug,minor,CWE-390,swallowed exception
+GT-24,shop/services/pricing.py,8,bug,major,CWE-682,percent not divided by 100; needs LLM
+GT-25,shop/services/files.py,28,error,major,CWE-457,undefined name
+GT-26,shop/services/pricing.py,2,code_smell,info,,unused import
+GT-27,shop/services/pricing.py,11,code_smell,info,,naming
+GT-28,shop/services/pricing.py,15,code_smell,info,,complexity
+GT-29,shop/services/pricing.py,15,code_smell,info,,too many parameters
+GT-30,shop/services/pricing.py,17,code_smell,info,,unused variable
+GT-31,shop/services/pricing.py,26,code_smell,info,,nested if
+GT-32,shop/services/pricing.py,43,code_smell,info,,commented-out code
+GT-33,shop/services/pricing.py,55,code_smell,info,,duplicate function
+GT-34,shop/services/summary.py,4,code_smell,info,,long function
+GT-35,shop/db/orders.py,7,code_smell,info,,unused constant; needs LLM reasoning

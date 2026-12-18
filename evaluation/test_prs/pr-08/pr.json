@@ -1,0 +1,6 @@
+{
+  "title": "Render invoices with Jinja",
+  "author": "dev-mei",
+  "expected": "block",
+  "why": "Adds a dependency version with known vulnerabilities"
+}

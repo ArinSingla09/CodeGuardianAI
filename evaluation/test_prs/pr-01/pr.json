@@ -1,0 +1,6 @@
+{
+  "title": "Add product search",
+  "author": "dev-priya",
+  "expected": "block",
+  "why": "Adds an SQL injection"
+}

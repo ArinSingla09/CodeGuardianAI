@@ -1,0 +1,6 @@
+{
+  "title": "Upgrade PyYAML",
+  "author": "dev-omar",
+  "expected": "approve",
+  "why": "Fixes a vulnerable dependency"
+}

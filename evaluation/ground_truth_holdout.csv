@@ -1,0 +1,17 @@
+id,file,line,category,severity,cwe,note
+GT-01,tool/backup.py,9,vulnerability,critical,CWE-78,command injection by format()
+GT-02,tool/backup.py,5,vulnerability,critical,CWE-798,hard-coded token
+GT-03,tool/backup.py,13,vulnerability,major,CWE-377,insecure temporary file
+GT-04,tool/search.py,13,vulnerability,critical,CWE-89,SQL injection built in steps
+GT-05,tool/search.py,23,vulnerability,critical,CWE-95,eval of a filter expression
+GT-06,tool/search.py,27,vulnerability,critical,CWE-502,unsafe YAML loader
+GT-07,tool/search.py,31,vulnerability,major,CWE-327,SHA-1 signature
+GT-08,tool/search.py,32,vulnerability,major,CWE-208,timing-unsafe comparison
+GT-09,tool/stats.py,7,bug,major,CWE-476,chained None dereference
+GT-10,tool/stats.py,11,bug,major,CWE-193,index past the end
+GT-11,tool/stats.py,15,bug,minor,CWE-772,socket never closed
+GT-12,tool/stats.py,22,bug,major,CWE-193,while loop off by one
+GT-13,tool/stats.py,32,bug,minor,CWE-390,bare except
+GT-14,tool/stats.py,37,bug,minor,CWE-597,identity comparison
+GT-15,tool/stats.py,3,code_smell,info,,unused import
+GT-16,tool/stats.py,40,code_smell,info,,naming

@@ -1,0 +1,27 @@
+# Prometheus alerts (monitoring/alerts.yml) to Slack. Used when SLACK_WEBHOOK_URL is set; start.sh
+# writes the URL to a file and fills in __GRAFANA_URL__. The URL never appears in this file.
+route:
+  receiver: slack
+  group_by: [alertname]
+  group_wait: 10s        # first message soon after an alert fires
+  group_interval: 2m
+  repeat_interval: 4h    # a reminder while it keeps firing
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url_file: /tmp/slack_webhook_url
+        send_resolved: true
+        title: '{{ if eq .Status "firing" }}:fire:{{ else }}:large_green_circle:{{ end }} {{ .CommonLabels.alertname }} {{ if eq .Status "firing" }}firing{{ else }}resolved{{ end }} ({{ .Alerts | len }})'
+        title_link: '__GRAFANA_URL__/d/cg-platform-health'
+        color: '{{ if eq .Status "firing" }}{{ if eq .CommonLabels.severity "critical" }}danger{{ else }}warning{{ end }}{{ else }}good{{ end }}'
+        text: |-
+          {{ range .Alerts }}• *{{ .Labels.severity }}*: {{ .Annotations.summary }}{{ if .Labels.service }} (`{{ .Labels.service }}`){{ end }}
+          {{ end }}
+        footer: 'CodeGuardian AI · Prometheus alert'
+        actions:
+          - type: button
+            text: 'Platform Health'
+            url: '__GRAFANA_URL__/d/cg-platform-health'
+          - type: button
+            text: 'Errors and Logs'
+            url: '__GRAFANA_URL__/d/cg-errors-logs'

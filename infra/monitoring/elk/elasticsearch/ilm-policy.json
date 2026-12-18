@@ -1,0 +1,9 @@
+{
+  "policy": {
+    "_meta": {"description": "CodeGuardian logs: keep 30 days (guide 7.12)"},
+    "phases": {
+      "hot": {"min_age": "0ms", "actions": {}},
+      "delete": {"min_age": "30d", "actions": {"delete": {}}}
+    }
+  }
+}

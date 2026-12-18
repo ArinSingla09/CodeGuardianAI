@@ -1,0 +1,6 @@
+# Used when SLACK_WEBHOOK_URL is empty: alerts are only listed on Alertmanager's own page
+# (http://localhost:9093) and on Grafana Platform Health.
+route:
+  receiver: none
+receivers:
+  - name: none

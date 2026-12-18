@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+rule_files: [/etc/prometheus/alerts.yml]
+alerting:  # Alertmanager sends firing and resolved alerts to Slack (monitoring/alertmanager/)
+  alertmanagers:
+    - static_configs: [{targets: ["alertmanager:9093"]}]
+scrape_configs:
+  - job_name: codeguardian
+    static_configs:
+      - targets:
+          - orchestrator:9464
+          - scanner-agent:9464
+          - validator-agent:9464
+          - report-agent:9464
+          - report-validator-agent:9464
+          - pr-gate-agent:9464
+          - repo-mcp:9464
+          - analysis-mcp:9464
+          - github-mcp:9464
+    relabel_configs:
+      - {source_labels: [__address__], regex: "([^:]+):.*", target_label: service}

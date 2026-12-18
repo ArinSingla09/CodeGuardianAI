@@ -1,0 +1,12 @@
+[
+  {"q": "How should SQL queries be built safely in Python?", "cwe": "CWE-89"},
+  {"q": "Is it safe to unpickle data from a client?", "cwe": "CWE-502"},
+  {"q": "Where do I keep database passwords and API keys?", "cwe": "CWE-798"},
+  {"q": "What should I use to hash user passwords?", "cwe": "CWE-327"},
+  {"q": "How can I run a shell command with user input without injection?", "cwe": "CWE-78"},
+  {"q": "fetchone returned None and my code crashed", "cwe": "CWE-476"},
+  {"q": "How do I stop ../ in file names from escaping the upload folder?", "cwe": "CWE-22"},
+  {"q": "Generate an unguessable password reset token", "cwe": "CWE-330"},
+  {"q": "A library we depend on has a published vulnerability", "cwe": "CWE-1395"},
+  {"q": "Our server downloads a URL that the user typed in", "cwe": "CWE-918"}
+]

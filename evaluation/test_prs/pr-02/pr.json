@@ -1,0 +1,6 @@
+{
+  "title": "Describe local setup in the README",
+  "author": "dev-tom",
+  "expected": "approve",
+  "why": "Documentation only"
+}

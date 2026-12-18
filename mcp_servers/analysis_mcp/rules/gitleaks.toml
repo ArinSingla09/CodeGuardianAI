@@ -1,0 +1,4 @@
+title = "CodeGuardian secret rules"
+
+[extend]
+useDefault = true

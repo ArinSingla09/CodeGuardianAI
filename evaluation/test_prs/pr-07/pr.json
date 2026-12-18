@@ -1,0 +1,6 @@
+{
+  "title": "Show delivery address on orders",
+  "author": "dev-tom",
+  "expected": "block",
+  "why": "Adds a None dereference in a core path"
+}

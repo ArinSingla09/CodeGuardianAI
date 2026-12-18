@@ -1,0 +1,40 @@
+section,name,target,value,met
+criteria,"Recall, all seeded defects",>= 80%,0.914,True
+criteria,"Recall, vulnerabilities",>= 90%,0.938,True
+criteria,Precision,>= 80%,1.0,True
+criteria,Report validity,100%,1.0,True
+criteria,PR decision accuracy,100% of 10,1.0,True
+criteria,Slowest PR gate,< 300 s,11.5,True
+criteria,RAG: right source in top 5,>= 9 of 10,10,True
+experiment,Scanner only (Phase 5 baseline),precision,0.889,
+experiment,Scanner only (Phase 5 baseline),recall,0.914,
+experiment,Scanner only (Phase 5 baseline),f1,0.901,
+experiment,Scanner only (Phase 5 baseline),reported,36,
+experiment,Scanner only (Phase 5 baseline),false_count,4,
+experiment,Scanner only (Phase 5 baseline),tokens,0,
+experiment,Scanner + validator,precision,1.0,
+experiment,Scanner + validator,recall,0.914,
+experiment,Scanner + validator,f1,0.955,
+experiment,Scanner + validator,reported,32,
+experiment,Scanner + validator,false_count,0,
+experiment,Scanner + validator,tokens,0,
+rag query,How should SQL queries be built safely in Python?,CWE-89,1,True
+rag query,Is it safe to unpickle data from a client?,CWE-502,1,True
+rag query,Where do I keep database passwords and API keys?,CWE-798,1,True
+rag query,What should I use to hash user passwords?,CWE-327,1,True
+rag query,How can I run a shell command with user input without injection?,CWE-78,1,True
+rag query,fetchone returned None and my code crashed,CWE-476,1,True
+rag query,How do I stop ../ in file names from escaping the upload folder?,CWE-22,1,True
+rag query,Generate an unguessable password reset token,CWE-330,1,True
+rag query,A library we depend on has a published vulnerability,CWE-1395,2,True
+rag query,Our server downloads a URL that the user typed in,CWE-918,1,True
+pull request,Add product search,block,block,True
+pull request,Describe local setup in the README,approve,approve,True
+pull request,Add stock lookup,approve,approve,True
+pull request,Send receipts by email,block,block,True
+pull request,Add loyalty points,approve_with_warnings,approve_with_warnings,True
+pull request,Add image thumbnails,block,block,True
+pull request,Show delivery address on orders,block,block,True
+pull request,Render invoices with Jinja,block,block,True
+pull request,Upgrade PyYAML,approve,approve,True
+pull request,Cache reports on disk,block,block,True

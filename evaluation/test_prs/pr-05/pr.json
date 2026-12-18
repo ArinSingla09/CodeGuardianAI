@@ -1,0 +1,6 @@
+{
+  "title": "Add loyalty points",
+  "author": "dev-priya",
+  "expected": "approve_with_warnings",
+  "why": "Only minor findings and code smells"
+}

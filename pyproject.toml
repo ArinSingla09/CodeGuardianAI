@@ -1,0 +1,22 @@
+[project]
+name = "codeguardian-ai"
+version = "1.0.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+markers = ["integration: starts the full local stack"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore:.*incomplete definition.*"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["evaluation/seeded_repo", "evaluation/holdout_repo", "evaluation/test_prs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008", "SIM105", "SIM108", "UP042", "B905", "SIM117", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"infra/create_foundry_agent.py" = ["E402"]

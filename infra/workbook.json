@@ -1,0 +1,173 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# CodeGuardian AI\nScans, gate decisions, tokens and failures. To follow one scan, search its id in the last table."
+      },
+      "name": "intro"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "6f3b1a52-8a0f-4b57-9a55-0b3c7b1c2a10",
+            "version": "KqlParameterItem/1.0",
+            "name": "range",
+            "label": "Time range",
+            "type": 4,
+            "isRequired": true,
+            "value": {
+              "durationMs": 86400000
+            },
+            "typeSettings": {
+              "selectableValues": [
+                {
+                  "durationMs": 3600000
+                },
+                {
+                  "durationMs": 86400000
+                },
+                {
+                  "durationMs": 604800000
+                },
+                {
+                  "durationMs": 2592000000
+                }
+              ]
+            }
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components"
+      },
+      "name": "range"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name == \"cg.scan.duration_ms\" | extend d = tostring(customDimensions.mode) | summarize Value = sum(valueSum)/sum(valueCount)/1000 by bin(timestamp, 1h), d",
+        "size": 0,
+        "title": "Average scan duration (s)",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "linechart"
+      },
+      "customWidth": "50",
+      "name": "Average scan duration (s)"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name == \"cg.pr.decisions\" | extend d = tostring(customDimensions.decision) | summarize Value = sum(valueSum) by bin(timestamp, 1h), d",
+        "size": 0,
+        "title": "Gate decisions",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "barchart"
+      },
+      "customWidth": "50",
+      "name": "Gate decisions"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name == \"cg.llm.tokens\" | extend d = strcat(tostring(customDimensions.agent), \" \", tostring(customDimensions.kind)) | summarize Value = sum(valueSum) by bin(timestamp, 1h), d",
+        "size": 0,
+        "title": "Tokens",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "barchart"
+      },
+      "customWidth": "50",
+      "name": "Tokens"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "customMetrics | where name == \"cg.findings.total\" | extend d = tostring(customDimensions.severity) | summarize Value = sum(valueSum) by bin(timestamp, 1h), d",
+        "size": 0,
+        "title": "Findings by severity",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "barchart"
+      },
+      "customWidth": "50",
+      "name": "Findings by severity"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "requests | where success == false | summarize Failures = count() by Service = cloud_RoleName, name, resultCode | order by Failures desc",
+        "size": 0,
+        "title": "Failed requests by service",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      },
+      "customWidth": "50",
+      "name": "Failed requests by service"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "dependencies | summarize p95 = round(percentile(duration, 95)), Calls = count() by Service = cloud_RoleName, name | top 20 by p95 desc",
+        "size": 0,
+        "title": "Slowest dependencies (p95, ms)",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      },
+      "customWidth": "50",
+      "name": "Slowest dependencies (p95, ms)"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "traces | where severityLevel >= 2 | project timestamp, Service = cloud_RoleName, message | top 100 by timestamp desc",
+        "size": 0,
+        "title": "Errors and warnings",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      },
+      "customWidth": "100",
+      "name": "Errors and warnings"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "dependencies | extend scan_id = tostring(customDimensions[\"cg.scan_id\"]) | where isnotempty(scan_id) | project timestamp, scan_id, Service = cloud_RoleName, name, duration, success | top 500",
+        "size": 0,
+        "title": "Spans by scan",
+        "timeContextFromParameter": "range",
+        "queryType": 0,
+        "resourceType": "microsoft.insights/components",
+        "visualization": "table"
+      },
+      "customWidth": "100",
+      "name": "Spans by scan"
+    }
+  ],
+  "fallbackResourceIds": [],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

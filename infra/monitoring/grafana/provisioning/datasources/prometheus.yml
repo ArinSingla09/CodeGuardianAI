@@ -1,0 +1,30 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData: {timeInterval: 10s}
+  # Structured logs and business events, read with a user that can only read codeguardian-logs-*.
+  - name: Elasticsearch
+    uid: elasticsearch
+    type: elasticsearch
+    url: http://elasticsearch:9200
+    editable: false
+    basicAuth: true
+    basicAuthUser: grafana_reader
+    secureJsonData:
+      basicAuthPassword: $GRAFANA_ES_PASSWORD
+    jsonData:
+      index: codeguardian-logs-*
+      timeField: "@timestamp"
+      logMessageField: msg
+      logLevelField: level
+      maxConcurrentShardRequests: 5
+      dataLinks:
+        - field: scan_id
+          url: http://localhost:8088/#/scans/${__value.raw}/trace
+        - field: trace_id
+          url: http://localhost:5601/app/discover#/?_a=(query:(language:kuery,query:'trace_id:"${__value.raw}"'))

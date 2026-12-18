@@ -1,0 +1,224 @@
+# All nine services on one machine, with the monitoring stack. Start: docker compose up --build
+# Console: http://localhost:8088   Grafana: http://localhost:3001   Kibana: http://localhost:5601
+# Prometheus: http://localhost:9090   Alertmanager: http://localhost:9093
+# Works without any Azure settings (offline mode). Put Azure values in .env to use real services.
+# Monitoring: Prometheus (metrics) + ELK (Filebeat -> Logstash -> Elasticsearch -> Kibana, for logs),
+# with Grafana dashboards over both. Without it: docker compose up --build <service names> or stop the
+# monitoring services; the nine services never depend on it.
+name: codeguardian
+
+x-service: &service
+  env_file: [{path: .env, required: false}]
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp:size=512m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  labels: {codeguardian.logs: "true"}  # Filebeat collects only containers with this label
+
+x-env: &env
+  APP_ENV: local
+  WORK_DIR: /work
+  DATA_DIR: /data
+  REPO_MCP_URL: http://repo-mcp:8000/mcp
+  ANALYSIS_MCP_URL: http://analysis-mcp:8000/mcp
+  GITHUB_MCP_URL: http://github-mcp:8000/mcp
+  SCANNER_A2A_URL: http://scanner-agent:8000
+  VALIDATOR_A2A_URL: http://validator-agent:8000
+  REPORT_A2A_URL: http://report-agent:8000
+  REPORT_VALIDATOR_A2A_URL: http://report-validator-agent:8000
+  PRGATE_A2A_URL: http://pr-gate-agent:8000
+  METRICS_PORT: "9464"
+  GRAFANA_URL: http://localhost:${GRAFANA_PORT:-3001}
+  KIBANA_URL: http://localhost:${KIBANA_PORT:-5601}
+  PUBLIC_URL: http://localhost:${CODEGUARDIAN_PORT:-8088}
+
+services:
+  repo-mcp:
+    <<: *service
+    build: {context: ., dockerfile: mcp_servers/repo_mcp/Dockerfile}
+    environment: {<<: *env}
+    volumes: ["repos:/work"]
+  analysis-mcp:
+    <<: *service
+    build: {context: ., dockerfile: mcp_servers/analysis_mcp/Dockerfile}
+    environment: {<<: *env}
+    volumes: ["analysis:/work"]
+  github-mcp:
+    <<: *service
+    build: {context: ., dockerfile: mcp_servers/github_mcp/Dockerfile}
+    environment: {<<: *env}
+    volumes: ["data:/data"]
+  scanner-agent:
+    <<: *service
+    build: {context: ., dockerfile: services/scanner_agent/Dockerfile}
+    environment: {<<: *env, SELF_A2A_URL: "http://scanner-agent:8000"}
+  validator-agent:
+    <<: *service
+    build: {context: ., dockerfile: services/validator_agent/Dockerfile}
+    environment: {<<: *env, SELF_A2A_URL: "http://validator-agent:8000"}
+    volumes: ["data:/data"]
+  report-agent:
+    <<: *service
+    build: {context: ., dockerfile: services/report_agent/Dockerfile}
+    environment: {<<: *env, SELF_A2A_URL: "http://report-agent:8000"}
+    volumes: ["data:/data"]
+  report-validator-agent:
+    <<: *service
+    build: {context: ., dockerfile: services/report_validator_agent/Dockerfile}
+    environment: {<<: *env, SELF_A2A_URL: "http://report-validator-agent:8000"}
+  pr-gate-agent:
+    <<: *service
+    build: {context: ., dockerfile: services/pr_gate_agent/Dockerfile}
+    environment: {<<: *env, SELF_A2A_URL: "http://pr-gate-agent:8000"}
+  orchestrator:
+    <<: *service
+    build: {context: ., dockerfile: services/orchestrator/Dockerfile}
+    environment: {<<: *env}
+    volumes: ["data:/data"]
+    ports: ["127.0.0.1:${CODEGUARDIAN_PORT:-8088}:8000"]
+    depends_on:
+      repo-mcp: {condition: service_healthy}
+      analysis-mcp: {condition: service_healthy}
+      github-mcp: {condition: service_healthy}
+      scanner-agent: {condition: service_healthy}
+      validator-agent: {condition: service_healthy}
+      report-agent: {condition: service_healthy}
+      report-validator-agent: {condition: service_healthy}
+      pr-gate-agent: {condition: service_healthy}
+
+  # Monitoring. None of these receive .env, so they hold no Azure or GitHub keys. Every port is
+  # published on 127.0.0.1 only. Passwords below are for this computer; set them in .env to change.
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    restart: unless-stopped
+    # created-timestamp-zero-ingestion: a counter's first burst (e.g. ten bad webhooks in one scrape) is counted
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=15d,
+              --enable-feature=created-timestamp-zero-ingestion]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus:/prometheus
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"]
+    depends_on: [alertmanager]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  # Sends Prometheus alerts to Slack. Gets only the webhook URL from .env, never the other keys.
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/etc/alertmanager/start.sh"]
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      GRAFANA_URL: http://localhost:${GRAFANA_PORT:-3001}
+      ALERTMANAGER_URL: http://localhost:${ALERTMANAGER_PORT:-9093}
+    volumes:
+      - ./monitoring/alertmanager:/etc/alertmanager:ro
+      - alertmanager:/alertmanager
+    tmpfs: ["/tmp:size=1m,mode=1777"]
+    read_only: true
+    ports: ["127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  grafana:
+    image: grafana/grafana:13.3.3
+    restart: unless-stopped
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"  # view only, and only from this computer
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-codeguardian}
+      GF_USERS_AUTO_ASSIGN_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/cg-platform-health.json
+      GRAFANA_ES_PASSWORD: ${GRAFANA_ES_PASSWORD:-codeguardian-grafana}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3001}:3000"]
+    depends_on: [prometheus]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  elasticsearch:
+    image: elasticsearch:9.5.8
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-codeguardian-elastic}
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"  # traffic stays on the compose network
+      xpack.ml.enabled: "false"
+      ES_JAVA_OPTS: -Xms1g -Xmx1g
+    volumes: ["elasticsearch:/usr/share/elasticsearch/data"]
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 | grep -q 'missing authentication credentials'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    security_opt: ["no-new-privileges:true"]
+  logstash:
+    image: logstash:9.5.8
+    restart: unless-stopped
+    environment:
+      LOGSTASH_WRITER_USER: logstash_writer
+      LOGSTASH_WRITER_PASSWORD: ${LOGSTASH_WRITER_PASSWORD:-codeguardian-logstash}
+      LS_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes:
+      - ./monitoring/elk/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./monitoring/elk/logstash/pipeline:/usr/share/logstash/pipeline:ro
+    mem_limit: 1g
+    depends_on: {elasticsearch: {condition: service_healthy}}
+    security_opt: ["no-new-privileges:true"]
+  filebeat:
+    image: elastic/filebeat:9.5.8
+    restart: unless-stopped
+    user: root  # reads the Docker log files; only containers labelled codeguardian.logs=true
+    command: ["filebeat", "-e", "--strict.perms=false"]
+    volumes:
+      - ./monitoring/elk/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - filebeat:/usr/share/filebeat/data
+    mem_limit: 256m
+    depends_on: [logstash]
+    security_opt: ["no-new-privileges:true"]
+  kibana:
+    image: kibana:9.5.8
+    restart: unless-stopped
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:-codeguardian-kibana}
+      SERVER_PUBLICBASEURL: http://localhost:${KIBANA_PORT:-5601}
+      TELEMETRY_OPTIN: "false"
+    ports: ["127.0.0.1:${KIBANA_PORT:-5601}:5601"]
+    mem_limit: 1536m
+    depends_on: {elasticsearch: {condition: service_healthy}}
+    security_opt: ["no-new-privileges:true"]
+  # Runs once: users and roles, retention, index template, Kibana objects, Grafana reviewer account.
+  monitoring-setup:
+    image: elasticsearch:9.5.8
+    restart: "no"
+    entrypoint: ["bash", "/setup/setup/setup.sh"]
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-codeguardian-elastic}
+      KIBANA_SYSTEM_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:-codeguardian-kibana}
+      LOGSTASH_WRITER_USER: logstash_writer
+      LOGSTASH_WRITER_PASSWORD: ${LOGSTASH_WRITER_PASSWORD:-codeguardian-logstash}
+      GRAFANA_ES_PASSWORD: ${GRAFANA_ES_PASSWORD:-codeguardian-grafana}
+      GRAFANA_PASSWORD: ${GRAFANA_PASSWORD:-codeguardian}
+      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:-codeguardian-reviewer}
+    volumes: ["./monitoring/elk:/setup:ro"]
+    depends_on: {elasticsearch: {condition: service_healthy}}
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  repos:
+  analysis:
+  data:
+  prometheus:
+  alertmanager:
+  elasticsearch:
+  filebeat:

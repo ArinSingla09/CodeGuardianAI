@@ -1,0 +1,65 @@
+{
+  "index_patterns": ["codeguardian-logs-*"],
+  "priority": 200,
+  "_meta": {"description": "Structured log schema of CodeGuardian AI (guide section 7.4)"},
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "index.lifecycle.name": "codeguardian-logs",
+      "index.mapping.total_fields.limit": 500
+    },
+    "mappings": {
+      "dynamic_templates": [
+        {"strings": {"match_mapping_type": "string", "mapping": {"type": "keyword", "ignore_above": 1024}}}
+      ],
+      "properties": {
+        "@timestamp": {"type": "date"},
+        "level": {"type": "keyword"},
+        "service": {"type": "keyword"},
+        "event": {"type": "keyword"},
+        "trace_id": {"type": "keyword"},
+        "span_id": {"type": "keyword"},
+        "scan_id": {"type": "keyword"},
+        "repository": {"type": "keyword"},
+        "error_code": {"type": "keyword"},
+        "exception_type": {"type": "keyword"},
+        "file_path": {"type": "keyword"},
+        "msg": {"type": "text", "fields": {"keyword": {"type": "keyword", "ignore_above": 512}}},
+        "error": {"type": "text"},
+        "exception": {"type": "text"},
+        "reason": {"type": "text", "fields": {"keyword": {"type": "keyword", "ignore_above": 512}}},
+        "duration_ms": {"type": "float"},
+        "time_to_decision_ms": {"type": "long"},
+        "pr_number": {"type": "long"},
+        "start_line": {"type": "long"},
+        "end_line": {"type": "long"},
+        "attempt": {"type": "long"},
+        "confidence": {"type": "float"},
+        "cost": {"type": "float"},
+        "tokens": {"type": "long"},
+        "tokens_in": {"type": "long"},
+        "tokens_out": {"type": "long"},
+        "llm_calls": {"type": "long"},
+        "tool_calls": {"type": "long"},
+        "findings_total": {"type": "long"},
+        "critical": {"type": "long"},
+        "major": {"type": "long"},
+        "minor": {"type": "long"},
+        "info": {"type": "long"},
+        "candidates": {"type": "long"},
+        "rejected": {"type": "long"},
+        "suppressed": {"type": "long"},
+        "new_findings": {"type": "long"},
+        "existing_findings": {"type": "long"},
+        "fixed_findings": {"type": "long"},
+        "defects_count": {"type": "long"},
+        "blocking_findings": {"type": "long"},
+        "blocked_by": {"type": "long"},
+        "resumed": {"type": "boolean"},
+        "override": {"type": "boolean"},
+        "security_event": {"type": "boolean"}
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+infra/deploy.env
+infra/.secrets.env
+*.pem
+.venv/
+.data/
+.work/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+infra/*.json
+!infra/workbook.json

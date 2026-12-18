@@ -1,0 +1,13 @@
+*
+!common
+!rag
+!mcp_servers
+!services
+!evaluation/results
+!evaluation/seeded_repo
+!evaluation/holdout_repo
+!evaluation/test_prs
+!constraints.txt
+**/__pycache__
+**/*.pyc
+**/.env

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeGuardian report: {{ r.meta.repository }}</title>
+<style>
+:root{--ink:#1b2430;--soft:#4a5568;--line:#d7dde6;--bg:#fff;--panel:#f5f7fa;--navy:#1f3864}
+*{box-sizing:border-box}body{margin:0 auto;max-width:980px;padding:32px 20px 64px;font:15px/1.55 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1{font-size:28px;margin:0;color:var(--navy)}h2{font-size:20px;margin:40px 0 12px;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:0 0 4px}p{margin:6px 0}.soft{color:var(--soft)}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{text-align:left;padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+th{background:var(--panel);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:var(--panel);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;font:13px/1.5 Consolas,monospace;margin:8px 0}
+.f{border-top:1px solid var(--line);padding:18px 0}.f:first-of-type{border-top:0}.sev{font-weight:700}
+.scroll{overflow-x:auto}code{font-family:Consolas,monospace;overflow-wrap:anywhere}a{color:#1b64be}
+@media print{.f{break-inside:avoid}body{max-width:none}}
+</style>
+</head>
+<body>
+<h1>CodeGuardian AI report</h1>
+<p class="soft">{{ r.meta.repository }} at {{ r.meta.ref }}, commit <code>{{ r.meta.commit[:12] }}</code></p>
+
+<h2>1. Executive summary</h2>
+<div class="scroll"><table>
+<tr><th>Overall risk</th><td><strong>{{ r.summary.risk }}</strong></td></tr>
+<tr><th>Findings</th><td>{{ r.summary.total }}: {% for k,v in r.summary.by_severity.items() %}{{ v }} {{ k }}{{ ", " if not loop.last }}{% endfor %}</td></tr>
+<tr><th>By category</th><td>{% for k,v in r.summary.by_category.items() %}{{ k|label }} {{ v }}{{ ", " if not loop.last }}{% endfor %}</td></tr>
+<tr><th>Gate result</th><td>{{ (r.meta.gate or "Not applicable (full scan)")|label }}</td></tr>
+<tr><th>Scan</th><td>{{ r.meta.scan_id }}, {{ r.meta.date }}</td></tr>
+<tr><th>Model</th><td>{{ r.meta.model }}</td></tr>
+<tr><th>Tools</th><td>{% for k,v in r.meta.tools.items() %}{{ k }} {{ v }}{{ ", " if not loop.last }}{% endfor %}</td></tr>
+</table></div>
+
+<h2>2. Scope and method</h2>
+<p>{{ r.scope.files_scanned|length }} files scanned, {{ r.scope.files_skipped|length }} skipped, {{ r.scope.llm_reviewed|length }} also reviewed by the language model. Analysers supply the evidence; the validation agent re-reads the code around each finding before it is reported.</p>
+<p>Knowledge sources: {{ r.scope.knowledge|join(", ") or "none" }}.</p>
+{% for x in r.scope.limits %}<p class="soft">Limit applied: {{ x }}</p>{% endfor %}
+{% if r.scope.files_skipped %}<details><summary>Skipped files</summary><ul>{% for x in r.scope.files_skipped %}<li><code>{{ x.path }}</code>: {{ x.reason }}</li>{% endfor %}</ul></details>{% endif %}
+
+<h2>3. Findings overview</h2>
+<div class="scroll"><table>
+<tr><th>Category</th><th class="n">Critical</th><th class="n">Major</th><th class="n">Minor</th><th class="n">Info</th></tr>
+{% for c,row in r.overview.matrix.items() %}<tr><td>{{ c|label }}</td>{% for s in ["critical","major","minor","info"] %}<td class="n">{{ row[s] }}</td>{% endfor %}</tr>
+{% endfor %}</table></div>
+<p>Since the last scan: {{ r.overview.new }} new, {{ r.overview.existing }} existing, {{ r.overview.fixed }} fixed.</p>
+{% if r.overview.top_files %}<div class="scroll"><table><tr><th>Riskiest files</th><th class="n">Findings</th></tr>
+{% for t in r.overview.top_files %}<tr><td><code>{{ t.path }}</code></td><td class="n">{{ t.findings }}</td></tr>{% endfor %}</table></div>{% endif %}
+
+<h2>4. Detailed findings</h2>
+{% for f in r.findings %}
+<section class="f" id="{{ f.id }}">
+<h3>{{ f.id }}: {{ f.title }}</h3>
+<p><span class="sev" style="color:{{ sev[f.severity] }}">{{ f.severity|label }}</span> {{ f.category|label|lower }}, confidence {{ "%.2f"|format(f.confidence) }}, {{ f.status }}{% if not f.gating %}, outside the changed files{% endif %}<br>
+<code>{{ f.file_path }}</code>, {{ f|lines }}</p>
+<pre>{{ f.evidence }}</pre>
+<p>{{ f.explanation }}</p>
+<p><strong>Suggested fix.</strong> {{ f.suggested_fix }}</p>
+<p class="soft">{% for x in [f.cwe, f.owasp, f.rule_id] if x %}{{ x }}{{ "; " if not loop.last }}{% endfor %}. Reported by {{ f.sources|join(", ") }}. {{ f.justification }}</p>
+{% if f.citations %}<p class="soft">Sources: {% for c in f.citations %}{% if c.url.startswith("https://") %}<a href="{{ c.url }}">{{ c.source }}, {{ c.title }}</a>{% else %}{{ c.source }}, {{ c.title }}{% endif %}{{ "; " if not loop.last }}{% endfor %}</p>{% endif %}
+</section>
+{% else %}<p>No findings.</p>{% endfor %}
+
+<h2>5. Suppressed findings</h2>
+{% for f in r.suppressed %}<p><strong>{{ f.title }}</strong> in <code>{{ f.file_path }}:{{ f.start_line }}</code>. {{ f.justification }}</p>{% else %}<p>None.</p>{% endfor %}
+
+<h2>6. Dependency and secret scan</h2>
+{% for i in r.dependencies + r.secrets %}{% set f = by_id[i] %}<p><a href="#{{ i }}">{{ i }}</a> {{ f.title }} in <code>{{ f.file_path }}:{{ f.start_line }}</code>. {{ f.suggested_fix }}</p>{% else %}<p>None found.</p>{% endfor %}
+
+<h2>7. Code quality</h2>
+{% if r.quality.metrics %}<p>{{ r.quality.metrics.lines }} lines in {{ r.quality.metrics.files }} Python files, {{ r.quality.metrics.functions }} functions, longest function {{ r.quality.metrics.longest_function }} lines.</p>{% endif %}
+{% if r.quality.smells %}<div class="scroll"><table><tr><th>Code smell</th><th class="n">Count</th></tr>{% for k,v in r.quality.smells.items() %}<tr><td>{{ k }}</td><td class="n">{{ v }}</td></tr>{% endfor %}</table></div>{% else %}<p>No code smells.</p>{% endif %}
+
+<h2>8. Recommendations</h2>
+{% for key,name in [("fix_first","Fix first"),("fix_next","Fix next"),("backlog","Backlog")] %}
+<p><strong>{{ name }}.</strong> {% for i in r.recommendations[key] %}<a href="#{{ i }}">{{ i }}</a> {{ by_id[i].title if by_id[i] }}{{ "; " if not loop.last }}{% else %}Nothing.{% endfor %}</p>{% endfor %}
+
+<h2>9. Validation record</h2>
+<p>Report Validation Agent result: <strong>{{ r.validation.status }}</strong> after {{ r.validation.attempts }} attempt(s).</p>
+<div class="scroll"><table><tr><th>Check</th><th>Result</th></tr>{% for c in r.validation.checks %}<tr><td>{{ c.name|label }}</td><td>{{ c.result }}</td></tr>{% endfor %}</table></div>
+{% for w in r.withheld %}<p class="soft">Withheld {{ w.id }} {{ w.title }}: {{ w.reason }}</p>{% endfor %}
+
+<h2>Appendix</h2>
+{% for x in r.appendix.limitations %}<p>{{ x }}</p>{% endfor %}
+<p>Configuration: {% for k,v in r.appendix.configuration.items() %}{{ k|label }} {{ v }}{{ ", " if not loop.last }}{% endfor %}. The raw export is <code>report.json</code>, stored next to this file.</p>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "title": "Send receipts by email",
+  "author": "dev-omar",
+  "expected": "block",
+  "why": "Adds a hard-coded password"
+}

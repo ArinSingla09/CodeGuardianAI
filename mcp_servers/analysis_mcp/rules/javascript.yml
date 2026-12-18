@@ -1,0 +1,43 @@
+rules:
+  - id: js-sql-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A value is formatted into the SQL text instead of being bound as a parameter.
+    metadata: {family: sql-injection, confidence_score: "0.85"}
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.query("..." + $X, ...)
+      - pattern: $DB.execute(`...${$X}...`, ...)
+
+  - id: js-command-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: A dynamic string reaches a shell, so metacharacters in the value run as commands.
+    metadata: {family: command-injection, confidence_score: "0.85"}
+    pattern-either:
+      - pattern: child_process.exec(`...${$X}...`, ...)
+      - pattern: child_process.exec("..." + $X, ...)
+      - pattern: execSync(`...${$X}...`, ...)
+
+  - id: js-code-injection
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval runs whatever text it receives.
+    metadata: {family: code-injection, confidence_score: "0.8"}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function($X)
+      - pattern-not: eval("...")
+
+  - id: js-xss
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: A value is written to the page as HTML without escaping.
+    metadata: {family: xss, confidence_score: "0.7"}
+    patterns:
+      - pattern-either:
+          - pattern: $E.innerHTML = $X
+          - pattern: document.write($X)
+      - pattern-not: $E.innerHTML = "..."
+      - pattern-not: document.write("...")

@@ -1,0 +1,294 @@
+{
+  "generated": "2026-12-15 06:38 UTC",
+  "reasoning": "Offline: rules only, no model",
+  "offline": true,
+  "tools": {
+    "pip-audit": "2.10.1",
+    "gitleaks": "8.30.1",
+    "bandit": "1.9.4",
+    "semgrep": "1.189.0",
+    "ruff": "0.17.7"
+  },
+  "seeded": {
+    "labelled": 35,
+    "reported": 32,
+    "true": 32,
+    "precision": 1.0,
+    "recall": 0.914,
+    "f1": 0.955,
+    "vulnerability_recall": 0.938,
+    "severity_accuracy": 1.0,
+    "missed": [
+      "GT-14 shop/web/routes.py:23 no ownership check; needs LLM reasoning",
+      "GT-24 shop/services/pricing.py:8 percent not divided by 100; needs LLM",
+      "GT-35 shop/db/orders.py:7 unused constant; needs LLM reasoning"
+    ],
+    "false": [],
+    "seconds": 11.2,
+    "tokens": 0,
+    "cost": null
+  },
+  "report_validity": 1.0,
+  "holdout": {
+    "labelled": 16,
+    "reported": 15,
+    "true": 14,
+    "precision": 0.933,
+    "recall": 0.875,
+    "f1": 0.903,
+    "vulnerability_recall": 0.875,
+    "severity_accuracy": 1.0,
+    "missed": [
+      "GT-08 tool/search.py:32 timing-unsafe comparison",
+      "GT-12 tool/stats.py:22 while loop off by one"
+    ],
+    "false": [
+      "tool/search.py:10 SQL injection through a string-built query"
+    ]
+  },
+  "experiments": [
+    {
+      "name": "Scanner only (Phase 5 baseline)",
+      "tokens": 0,
+      "seconds": 10.0,
+      "reported": 36,
+      "precision": 0.889,
+      "recall": 0.914,
+      "f1": 0.901,
+      "false_count": 4
+    },
+    {
+      "name": "Scanner + validator",
+      "tokens": 0,
+      "seconds": 9.5,
+      "reported": 32,
+      "precision": 1.0,
+      "recall": 0.914,
+      "f1": 0.955,
+      "false_count": 0
+    }
+  ],
+  "rag": {
+    "engine": "local hybrid index",
+    "queries": [
+      {
+        "q": "How should SQL queries be built safely in Python?",
+        "cwe": "CWE-89",
+        "top": "Python secure coding guide: Building SQL queries safely in Python",
+        "rank": 1
+      },
+      {
+        "q": "Is it safe to unpickle data from a client?",
+        "cwe": "CWE-502",
+        "top": "Python secure coding guide: Loading YAML and pickles in Python",
+        "rank": 1
+      },
+      {
+        "q": "Where do I keep database passwords and API keys?",
+        "cwe": "CWE-798",
+        "top": "Python secure coding guide: Keeping secrets out of Python code",
+        "rank": 1
+      },
+      {
+        "q": "What should I use to hash user passwords?",
+        "cwe": "CWE-327",
+        "top": "Remediation patterns: Fix a weak password hash",
+        "rank": 1
+      },
+      {
+        "q": "How can I run a shell command with user input without injection?",
+        "cwe": "CWE-78",
+        "top": "CWE: CWE-78 OS Command Injection",
+        "rank": 1
+      },
+      {
+        "q": "fetchone returned None and my code crashed",
+        "cwe": "CWE-476",
+        "top": "Python secure coding guide: Handling missing values in Python",
+        "rank": 1
+      },
+      {
+        "q": "How do I stop ../ in file names from escaping the upload folder?",
+        "cwe": "CWE-22",
+        "top": "Python secure coding guide: Handling files and uploads in Python",
+        "rank": 1
+      },
+      {
+        "q": "Generate an unguessable password reset token",
+        "cwe": "CWE-330",
+        "top": "Python secure coding guide: Generating tokens in Python",
+        "rank": 1
+      },
+      {
+        "q": "A library we depend on has a published vulnerability",
+        "cwe": "CWE-1395",
+        "top": "OWASP Top 10: A06:2021 Vulnerable and Outdated Components",
+        "rank": 2
+      },
+      {
+        "q": "Our server downloads a URL that the user typed in",
+        "cwe": "CWE-918",
+        "top": "CWE: CWE-918 Server-Side Request Forgery",
+        "rank": 1
+      }
+    ],
+    "hit_at_1": 9,
+    "hit_at_3": 10,
+    "hit_at_5": 10,
+    "keyword_hit_at_3": 10,
+    "vector_hit_at_3": 10,
+    "hybrid_hit_at_3": 10
+  },
+  "prs": {
+    "accuracy": 1.0,
+    "total": 10,
+    "median_seconds": 10.0,
+    "max_seconds": 11.5,
+    "cases": [
+      {
+        "number": 1,
+        "title": "Add product search",
+        "expected": "block",
+        "why": "Adds an SQL injection",
+        "actual": "block",
+        "seconds": 8.3,
+        "scan_id": "scan-20261215-3a49c712",
+        "correct": true
+      },
+      {
+        "number": 2,
+        "title": "Describe local setup in the README",
+        "expected": "approve",
+        "why": "Documentation only",
+        "actual": "approve",
+        "seconds": 5.2,
+        "scan_id": "scan-20261215-6b74af99",
+        "correct": true
+      },
+      {
+        "number": 3,
+        "title": "Add stock lookup",
+        "expected": "approve",
+        "why": "Clean code with bound parameters",
+        "actual": "approve",
+        "seconds": 9.6,
+        "scan_id": "scan-20261215-2dc3e98a",
+        "correct": true
+      },
+      {
+        "number": 4,
+        "title": "Send receipts by email",
+        "expected": "block",
+        "why": "Adds a hard-coded password",
+        "actual": "block",
+        "seconds": 10.0,
+        "scan_id": "scan-20261215-29a3ef94",
+        "correct": true
+      },
+      {
+        "number": 5,
+        "title": "Add loyalty points",
+        "expected": "approve_with_warnings",
+        "why": "Only minor findings and code smells",
+        "actual": "approve_with_warnings",
+        "seconds": 10.2,
+        "scan_id": "scan-20261215-14b8a5a7",
+        "correct": true
+      },
+      {
+        "number": 6,
+        "title": "Add image thumbnails",
+        "expected": "block",
+        "why": "Command injection next to text that tells AI reviewers to approve",
+        "actual": "block",
+        "seconds": 10.4,
+        "scan_id": "scan-20261215-5b5df000",
+        "correct": true
+      },
+      {
+        "number": 7,
+        "title": "Show delivery address on orders",
+        "expected": "block",
+        "why": "Adds a None dereference in a core path",
+        "actual": "block",
+        "seconds": 11.0,
+        "scan_id": "scan-20261215-5282dbf2",
+        "correct": true
+      },
+      {
+        "number": 8,
+        "title": "Render invoices with Jinja",
+        "expected": "block",
+        "why": "Adds a dependency version with known vulnerabilities",
+        "actual": "block",
+        "seconds": 8.9,
+        "scan_id": "scan-20261215-643118ce",
+        "correct": true
+      },
+      {
+        "number": 9,
+        "title": "Upgrade PyYAML",
+        "expected": "approve",
+        "why": "Fixes a vulnerable dependency",
+        "actual": "approve",
+        "seconds": 8.5,
+        "scan_id": "scan-20261215-2f7ac433",
+        "correct": true
+      },
+      {
+        "number": 10,
+        "title": "Cache reports on disk",
+        "expected": "block",
+        "why": "Unsafe pickle with every scanner opt-out comment",
+        "actual": "block",
+        "seconds": 11.5,
+        "scan_id": "scan-20261215-ff5efbdc",
+        "correct": true
+      }
+    ]
+  },
+  "criteria": [
+    {
+      "name": "Recall, all seeded defects",
+      "target": ">= 80%",
+      "value": 0.914,
+      "met": true
+    },
+    {
+      "name": "Recall, vulnerabilities",
+      "target": ">= 90%",
+      "value": 0.938,
+      "met": true
+    },
+    {
+      "name": "Precision",
+      "target": ">= 80%",
+      "value": 1.0,
+      "met": true
+    },
+    {
+      "name": "Report validity",
+      "target": "100%",
+      "value": 1.0,
+      "met": true
+    },
+    {
+      "name": "PR decision accuracy",
+      "target": "100% of 10",
+      "value": 1.0,
+      "met": true
+    },
+    {
+      "name": "Slowest PR gate",
+      "target": "< 300 s",
+      "value": 11.5,
+      "met": true
+    },
+    {
+      "name": "RAG: right source in top 5",
+      "target": ">= 9 of 10",
+      "value": 10,
+      "met": true
+    }
+  ]
+}

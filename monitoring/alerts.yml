@@ -1,0 +1,20 @@
+groups:
+  - name: codeguardian
+    rules:
+      - alert: ServiceDown
+        expr: up{job="codeguardian"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "{{ $labels.service }} is not responding"}
+      - alert: ScanFailed
+        expr: sum(codeguardian_scans{status="failed"}) - sum(codeguardian_scans{status="failed"} offset 15m) > 0
+        labels: {severity: warning}
+        annotations: {summary: "{{ $value }} scan(s) failed in the last 15 minutes"}
+      - alert: ModelErrors
+        expr: sum(increase(codeguardian_operation_seconds_count{kind="llm", status="error"}[10m])) > 2
+        labels: {severity: warning}
+        annotations: {summary: "The AI model is returning errors. Run: python check.py ai"}
+      - alert: SlowPullRequestScan
+        expr: codeguardian_last_scan_seconds{mode="pr"} > 300
+        labels: {severity: warning}
+        annotations: {summary: "The latest pull request scan took longer than 5 minutes"}

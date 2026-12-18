@@ -1,0 +1,7 @@
+# For this repository's own commits. Scans of other repositories use mcp_servers/analysis_mcp/rules/gitleaks.toml.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake secrets planted for the evaluation and tests"
+paths = ['''^evaluation/''', '''^sample_reports/''', '''^tests/''']

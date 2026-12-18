@@ -1,0 +1,13 @@
+# Everything needed to run and test all services on one machine: pip install -r requirements-dev.txt -c constraints.txt
+-r mcp_servers/analysis_mcp/requirements.txt
+-r mcp_servers/github_mcp/requirements.txt
+-r mcp_servers/repo_mcp/requirements.txt
+-r services/orchestrator/requirements.txt
+-r services/pr_gate_agent/requirements.txt
+-r services/report_agent/requirements.txt
+-r services/report_validator_agent/requirements.txt
+-r services/scanner_agent/requirements.txt
+-r services/validator_agent/requirements.txt
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pre-commit==4.7.0

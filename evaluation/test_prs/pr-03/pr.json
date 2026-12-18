@@ -1,0 +1,6 @@
+{
+  "title": "Add stock lookup",
+  "author": "dev-mei",
+  "expected": "approve",
+  "why": "Clean code with bound parameters"
+}

@@ -1,0 +1,10 @@
+# Backup for a demo: ignores the model settings in .env, so results are the same every time.
+# docker compose -f docker-compose.yml -f docker-compose.offline.yml up -d
+x-off: &off
+  environment: {AOAI_ENDPOINT: "", SEARCH_ENDPOINT: "", FOUNDRY_PROJECT_ENDPOINT: ""}
+services:
+  scanner-agent: *off
+  validator-agent: *off
+  report-validator-agent: *off
+  pr-gate-agent: *off
+  orchestrator: *off

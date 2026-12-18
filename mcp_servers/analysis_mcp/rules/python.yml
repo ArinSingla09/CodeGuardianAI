@@ -1,0 +1,221 @@
+rules:
+  - id: python-sql-injection
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A value is formatted into the SQL text instead of being bound as a parameter, so whoever
+      controls it can change the query.
+    metadata: {family: sql-injection, confidence_score: "0.9"}
+    pattern-sources:
+      - pattern: '"..." % $X'
+      - pattern: '"...".format(...)'
+      - patterns:
+          - pattern: f"...{$X}..."
+      - patterns:
+          - pattern-either:
+              - pattern: '"..." + $X'
+              - pattern: '$X + "..."'
+          - pattern-not: '"..." + "..."'
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: $C.execute($Q, ...)
+              - pattern: $C.executemany($Q, ...)
+              - pattern: $C.executescript($Q, ...)
+              - pattern: $C.raw($Q, ...)
+          - focus-metavariable: $Q
+
+  - id: python-command-injection
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      A dynamically built string reaches a shell. Shell metacharacters in the value run as extra commands.
+    metadata: {family: command-injection, confidence_score: "0.9"}
+    pattern-sources:
+      - pattern: '"..." % $X'
+      - pattern: '"...".format(...)'
+      - pattern: f"...{$X}..."
+      - pattern: '"..." + $X'
+      - pattern: flask.request.$ANY
+      - pattern: request.args
+      - pattern: request.form
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: os.system($Q)
+              - pattern: os.popen($Q, ...)
+              - pattern: subprocess.$F($Q, ..., shell=True, ...)
+              - pattern: subprocess.getoutput($Q)
+              - pattern: asyncio.create_subprocess_shell($Q, ...)
+          - focus-metavariable: $Q
+
+  - id: python-code-injection
+    languages: [python]
+    severity: ERROR
+    message: eval or exec runs whatever text it receives with the full rights of the process.
+    metadata: {family: code-injection, confidence_score: "0.85"}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X, ...)
+          - pattern: exec($X, ...)
+      - pattern-not: eval("...", ...)
+      - pattern-not: exec("...", ...)
+
+  - id: python-insecure-deserialization
+    languages: [python]
+    severity: ERROR
+    message: >-
+      This loader can construct arbitrary objects, so a crafted payload executes code while being parsed.
+    metadata: {family: insecure-deserialization, confidence_score: "0.9"}
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: marshal.loads(...)
+      - pattern: shelve.open(...)
+      - pattern: jsonpickle.decode(...)
+      - patterns:
+          - pattern: yaml.load(...)
+          - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+          - pattern-not: yaml.load($X, yaml.SafeLoader)
+
+  - id: python-hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: A credential is stored in source code. Everyone with repository access has it.
+    metadata: {family: hardcoded-secret, confidence_score: "0.8"}
+    patterns:
+      - pattern-either:
+          - pattern: $NAME = "$VALUE"
+          - pattern: $OBJ.$NAME = "$VALUE"
+          - pattern: $OBJ["$NAME"] = "$VALUE"
+          - pattern: |
+              {..., "$NAME": "$VALUE", ...}
+          - pattern: $F(..., $NAME="$VALUE", ...)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(?!.*(_url|_uri|_name|_path|_field|_header|_key_id|_prefix|_env|_label)$).*(password|passwd|secret|api_?key|access_?key|private_?key|auth_?token|access_?token|_token$|^token$)
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: ^[^\s<>{}$]{8,}$
+      - focus-metavariable: $VALUE  # report the line of the secret, not of the whole dictionary
+
+  - id: python-weak-hash
+    languages: [python]
+    severity: WARNING
+    message: MD5 and SHA-1 are broken for security use and fast enough to brute-force.
+    metadata: {family: weak-hash, confidence_score: "0.75"}
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+          - pattern: hashlib.new("md5", ...)
+          - pattern: hashlib.new("sha1", ...)
+      - pattern-not: hashlib.$F(..., usedforsecurity=False, ...)
+
+  - id: python-weak-cipher
+    languages: [python]
+    severity: WARNING
+    message: The cipher or mode does not protect confidentiality against known attacks.
+    metadata: {family: weak-cipher, confidence_score: "0.85"}
+    pattern-either:
+      - pattern: AES.new($K, AES.MODE_ECB, ...)
+      - pattern: DES.new(...)
+      - pattern: ARC4.new(...)
+      - pattern: modes.ECB(...)
+
+  - id: python-path-traversal
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: A request value becomes part of a file path, so ../ sequences can reach other files.
+    metadata: {family: path-traversal, confidence_score: "0.8"}
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.values
+      - pattern: request.files
+      - pattern: request.json
+      - patterns:
+          - pattern-inside: |
+              @$APP.$ROUTE(...)
+              def $FN(..., $P, ...):
+                ...
+          - pattern: $P
+          - metavariable-regex: {metavariable: $ROUTE, regex: ^(route|get|post|put|delete|patch)$}
+    pattern-sanitizers:
+      - pattern: secure_filename(...)
+      - pattern: os.path.basename(...)
+      - pattern: int(...)
+    pattern-sinks:
+      - pattern: open(...)
+      - pattern: send_file(...)
+      - pattern: os.remove(...)
+      - pattern: $P.read_text(...)
+      - pattern: $P.read_bytes(...)
+
+  - id: python-ssrf
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: The server fetches a URL chosen by the caller, which can point at internal services.
+    metadata: {family: ssrf, confidence_score: "0.8"}
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.values
+      - pattern: request.json
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: requests.$M($U, ...)
+              - pattern: httpx.$M($U, ...)
+              - pattern: urllib.request.urlopen($U, ...)
+          - focus-metavariable: $U
+
+  - id: python-xss
+    mode: taint
+    languages: [python]
+    severity: WARNING
+    message: Input is written into HTML without escaping, so a visitor's browser can run attacker script.
+    metadata: {family: xss, confidence_score: "0.8"}
+    pattern-sources:
+      - pattern: request.args
+      - pattern: request.form
+      - pattern: request.values
+    pattern-sanitizers:
+      - pattern: escape(...)
+      - pattern: markupsafe.escape(...)
+      - pattern: html.escape(...)
+      - pattern: int(...)
+    pattern-sinks:
+      - pattern: render_template_string(...)
+      - pattern: Markup(...)
+      - pattern: make_response(...)
+      - patterns:
+          - pattern-inside: |
+              @$APP.route(...)
+              def $FN(...):
+                ...
+          - pattern-either:
+              - pattern: return f"...{$X}..."
+              - pattern: return "..." + $X
+              - pattern: return "..." % $X
+
+  - id: python-tls-verification-disabled
+    languages: [python]
+    severity: WARNING
+    message: Without certificate checks, anyone on the network path can read or change the traffic.
+    metadata: {family: tls-verification-disabled, confidence_score: "0.9"}
+    pattern-either:
+      - pattern: $X.$M(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+
+  - id: python-debug-mode
+    languages: [python]
+    severity: WARNING
+    message: The interactive debugger lets a visitor run code on the server.
+    metadata: {family: debug-mode, confidence_score: "0.9"}
+    pattern: $APP.run(..., debug=True, ...)

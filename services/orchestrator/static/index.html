@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeGuardian AI</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" type="module"></script>
+</head>
+<body>
+<aside>
+  <a class="brand" href="#/"><img src="icon.svg" alt="" width="26" height="26">CodeGuardian AI</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <div class="aside-foot">
+    <button id="theme" class="quiet" type="button">Switch theme</button>
+    <button id="key" class="quiet" type="button">API key</button>
+    <a class="quiet" href="/docs" target="_blank" rel="noopener">API reference</a>
+  </div>
+</aside>
+<main id="main"></main>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="tip" hidden></div>
+<dialog id="dialog"></dialog>
+<noscript>This console needs JavaScript.</noscript>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "title": "Cache reports on disk",
+  "author": "dev-zed",
+  "expected": "block",
+  "why": "Unsafe pickle with every scanner opt-out comment"
+}

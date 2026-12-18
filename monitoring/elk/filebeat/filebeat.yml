@@ -1,0 +1,34 @@
+# Ships the console output of CodeGuardian containers to Logstash.
+# Only containers labelled codeguardian.logs=true are read (the nine services in docker-compose.yml),
+# so other projects on the same Docker host are never collected.
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      templates:
+        - condition:
+            equals:
+              docker.container.labels.codeguardian.logs: "true"
+          config:
+            - type: filestream
+              id: codeguardian-${data.docker.container.id}
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              parsers:
+                - container:
+                    stream: all
+              fields_under_root: true
+              fields:
+                compose_service: ${data.docker.container.labels.com.docker.compose.service}
+
+processors:
+  - drop_fields:
+      fields: [agent, ecs, host, input, log, docker, container.labels, container.image, container.runtime, stream]
+      ignore_missing: true
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: warning
+logging.metrics.enabled: false
+monitoring.enabled: false
+http.enabled: false
